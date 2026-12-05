@@ -136,7 +136,8 @@ final class TransientCache implements PsrCacheInterface {
 	#[\Override]
 	public function delete( string $key ): bool {
 		$name = $this->get_name( $key );
-		return delete_transient( $name ) || false === get_transient( $name ); // delete_transient() also returns false when the store holds no entry.
+		$held = false !== get_transient( $name ); // WordPress drops its copy of the entry even when the store refuses the delete, so only a read before it tells a kept entry from a missing one.
+		return delete_transient( $name ) || ! $held; // The read can answer from a miss the request remembers after another process stored the entry, so the delete always runs.
 	}
 
 	/**

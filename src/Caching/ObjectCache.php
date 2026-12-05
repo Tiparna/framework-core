@@ -96,8 +96,7 @@ final class ObjectCache implements PsrCacheInterface {
 	 */
 	#[\Override]
 	public function delete( string $key ): bool {
-		$name = \md5( CacheEntries::check_key( $key ) );
-		return wp_cache_delete( $name, $this->group ) || $this->is_absent( $name );
+		return $this->delete_names( array( \md5( CacheEntries::check_key( $key ) ) ) );
 	}
 
 	/**
@@ -272,6 +271,8 @@ final class ObjectCache implements PsrCacheInterface {
 	/**
 	 * Deletes the named entries and returns whether every one is gone.
 	 *
+	 * A persistent cache that refuses a delete can answer every later read in the request as a miss, so only a read before the delete tells an entry the store kept from one it never held. That read can answer from a miss the request remembers after another process stored the entry, so every entry is deleted.
+	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
@@ -284,25 +285,9 @@ final class ObjectCache implements PsrCacheInterface {
 			return true;
 		}
 
+		$entries = wp_cache_get_multiple( $names, $this->group );
 		$deleted = wp_cache_delete_multiple( $names, $this->group );
-		return \array_all( $names, fn ( string $name ): bool => true === ( $deleted[ $name ] ?? false ) || $this->is_absent( $name ) );
-	}
-
-	/**
-	 * Returns whether the group holds nothing under the name.
-	 *
-	 * The object cache also reports a failed delete for a name it does not hold, which PSR-16 counts as deleted.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   string $name The entry name.
-	 *
-	 * @return  bool
-	 */
-	protected function is_absent( string $name ): bool {
-		wp_cache_get( $name, $this->group, false, $found );
-		return true !== $found;
+		return \array_all( $names, static fn ( string $name ): bool => true === ( $deleted[ $name ] ?? false ) || false === ( $entries[ $name ] ?? false ) );
 	}
 
 	// endregion
