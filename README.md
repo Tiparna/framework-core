@@ -36,7 +36,7 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 ```json
 {
   "require-dev": {
-    "ahegyes/wordpress-configs": "dev-trunk",
+    "ahegyes/wordpress-configs": "^2.0",
     "humbug/php-scoper": "^0.18",
     "laravel/serializable-closure": "^2.1",
     "php-di/php-di": "^7.1.1"
