@@ -39,6 +39,16 @@ final class Uninstaller {
 	 */
 	protected array $failures = array();
 
+	/**
+	 * Whether a site of the run consented, so that its pass may have deleted data.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @var     bool
+	 */
+	protected bool $consented = false;
+
 	// endregion
 
 	// region MAGIC METHODS
@@ -172,6 +182,11 @@ final class Uninstaller {
 			}
 		}
 
+		// Behind a persistent object cache the plugin's cached entries and transients outlive its data, and WordPress lists an option whose delete failed as missing, so a run in which a site consented empties the object cache, as a core update does.
+		if ( $uninstaller->consented ) {
+			wp_cache_flush();
+		}
+
 		if ( array() !== $uninstaller->failures ) {
 			throw new RuntimeException( 'Uninstall could not remove everything: ' . \rtrim( \implode( '; ', $uninstaller->failures ), '.' ) . '.' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
 		}
@@ -236,6 +251,7 @@ final class Uninstaller {
 			if ( 'yes' !== get_option( $this->args['consent']['option'] ) && ! self::is_constant_true( $this->args['consent']['constant'] ) ) {
 				return;
 			}
+			$this->consented = true;
 
 			if ( ! $this->run_cleanup( 'site' ) ) { // A failed cleanup keeps the footprint, so its retry still finds every row it reads.
 				return;
