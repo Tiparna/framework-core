@@ -66,36 +66,7 @@ return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/sco
 
 ## Usage
 
-The plugin's main file requires `load.php` from bootstrap's prefixed copy, then its autoloader once the floor check passes:
-
-```php
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-
-defined( 'ABSPATH' ) || exit;
-
-/**
- * The path of the plugin's main file.
- *
- * @api
- *
- * @since   1.0.0
- * @version 1.0.0
- */
-define( 'ACME_PC_FILE', __FILE__ );
-
-$acme_pc_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
-if ( ! is_readable( $acme_pc_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
-	return;
-}
-
-require_once $acme_pc_bootstrap;
-if ( ! Requirements::check_floors( __FILE__ ) ) {
-	return;
-}
-
-require_once __DIR__ . '/vendor/autoload.php';
-require_once __DIR__ . '/functions.php';
-```
+The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
 
 Its `functions.php` defines the accessor, the plugin's one `@api` function, which returns the composition root while the root's members stay internal, and boots the plugin from a static closure on `plugins_loaded` at priority 15, after WooCommerce and Action Scheduler have loaded:
 
