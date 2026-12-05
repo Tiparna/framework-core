@@ -293,7 +293,7 @@ final class AdminNotices implements ComponentInterface {
 			)
 		);
 
-		wp_register_script( $handle, false, array( 'wp-a11y', 'wp-api-fetch', 'wp-data', 'wp-hooks', 'wp-notices' ), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- A handle without a source loads no file to cache.
+		wp_register_script( $handle, false, array( 'wp-api-fetch', 'wp-data', 'wp-hooks', 'wp-notices' ), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- A handle without a source loads no file to cache.
 		wp_add_inline_script(
 			$handle,
 			<<<'JS'
@@ -304,12 +304,8 @@ final class AdminNotices implements ComponentInterface {
 							wp.data.dispatch( 'core/notices' ).createNotice( notice.status, notice.content, {
 								id: notice.id,
 								isDismissible: notice.isDismissible,
-								speak: false,
-								// Messages show as HTML, as on classic screens.
-								__unstableHTML: true
+								actions: notice.actions
 							} );
-							// The notices store would read the markup aloud with its entities spelled out.
-							wp.a11y.speak( notice.spoken, 'error' === notice.status ? 'assertive' : 'polite' );
 						} );
 					} ).catch( function ( error ) {
 						// A throw from an editor.savePost handler reports the save as failed.
@@ -451,25 +447,27 @@ final class AdminNotices implements ComponentInterface {
 	}
 
 	/**
-	 * Returns the one-shots the block editor shows the current user, as its notices store takes them with a plain-text copy to speak, and acknowledges them.
+	 * Returns the one-shots the block editor shows the current user, as its notices store takes them, and acknowledges them.
+	 *
+	 * The store shows a message as plain text, so its links follow it as actions.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @return  list<array{id: string, status: string, content: string, spoken: string, isDismissible: bool}>
+	 * @return  list<array{id: string, status: string, content: string, actions: list<array{label: string, url: string}>, isDismissible: bool}>
 	 */
 	public function rest_deliver(): array {
 		$delivered = array();
 		foreach ( $this->select( true ) as $notice ) {
 			$content = wp_kses_post( $this->get_message( $notice ) );
 
-			// A space before each block element keeps a screen reader from running paragraphs and list items together.
+			// A space before each block element keeps paragraphs and list items apart once the tags are gone.
 			$spaced      = (string) \preg_replace( '#<(?=/?(?:p|br|div|li|ul|ol|h[1-6]|blockquote|pre|t[rdh]|d[ldt]|hr)\b)#i', ' <', $content );
 			$delivered[] = array(
 				'id'            => $this->get_dom_id( $notice ),
 				'status'        => $notice->type->value,
-				'content'       => $content,
-				'spoken'        => \html_entity_decode( wp_strip_all_tags( $spaced, true ), \ENT_QUOTES | \ENT_HTML5, 'UTF-8' ),
+				'content'       => \html_entity_decode( wp_strip_all_tags( $spaced, true ), \ENT_QUOTES | \ENT_HTML5, 'UTF-8' ),
+				'actions'       => $this->get_link_actions( $content ),
 				'isDismissible' => $notice->dismissible,
 			);
 			$this->acknowledge( $notice );
@@ -795,6 +793,43 @@ final class AdminNotices implements ComponentInterface {
 		 */
 		$message = apply_filters( "{$this->identity->hook_root}/admin_notice/message", $notice->message, $notice->id, $notice->scope->value );
 		return \is_string( $message ) ? $message : $notice->message;
+	}
+
+	/**
+	 * Returns each link of a message's markup as a notices-store action: the link's text as its label and its address as its URL.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   string $markup The message's markup, after wp_kses_post() has stripped any disallowed protocol.
+	 *
+	 * @return  list<array{label: string, url: string}>
+	 */
+	protected function get_link_actions( string $markup ): array {
+		$actions   = array();
+		$url       = null;
+		$label     = '';
+		$processor = new \WP_HTML_Tag_Processor( $markup );
+		while ( $processor->next_token() ) {
+			if ( '#text' === $processor->get_token_type() ) {
+				$label .= $processor->get_modifiable_text();
+			} elseif ( 'A' === $processor->get_tag() && ! $processor->is_tag_closer() ) {
+				$href  = $processor->get_attribute( 'href' );
+				$url   = \is_string( $href ) && '' !== $href ? $href : null;
+				$label = '';
+			} elseif ( 'A' === $processor->get_tag() ) {
+				$label = \trim( (string) \preg_replace( '/\s+/u', ' ', $label ) );
+				if ( null !== $url && '' !== $label ) {
+					$actions[] = array(
+						'label' => $label,
+						'url'   => $url,
+					);
+				}
+				$url = null;
+			}
+		}
+
+		return $actions;
 	}
 
 	/**
