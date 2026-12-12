@@ -2,6 +2,8 @@
 
 namespace DeepWebSolutions\Framework\Core\Uninstall;
 
+use DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
+use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;
 use DeepWebSolutions\Framework\Core\PluginIdentity;
 use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
 
@@ -244,7 +246,7 @@ final class Uninstaller {
 			// A job that cannot be unscheduled only ever fires into a missing callback, so it is logged and never holds the uninstall back.
 			$unscheduling = \array_splice( $this->failures, $failed );
 			if ( array() !== $unscheduling ) {
-				\error_log( '[' . plugin_basename( $this->identity->file ) . '] Uninstall could not unschedule: ' . \implode( '; ', $unscheduling ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- No logger exists while a plugin is uninstalled.
+				new GuardedLogger( $this->identity, new ErrorLogLogger( $this->identity ) )->error( 'Uninstall could not unschedule: {jobs}', array( 'jobs' => \implode( '; ', $unscheduling ) ) );
 			}
 
 			if ( 'yes' !== get_option( $this->args['consent']['option'] ) && ! self::is_constant_true( $this->args['consent']['constant'] ) ) {
