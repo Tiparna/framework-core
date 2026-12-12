@@ -32,7 +32,7 @@ final class Assets {
 	// region METHODS
 
 	/**
-	 * Registers a built script with its build's script dependencies and version, and loads its translations from the plugin's languages/ directory, and returns whether WordPress registered it.
+	 * Registers a built script with its build's script dependencies and version, and loads its translations from the plugin's languages/ directory where its build lists wp-i18n, and returns whether WordPress registered it.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -49,8 +49,11 @@ final class Assets {
 		$asset = $this->get_asset( $path );
 
 		// Script modules the build imports are not script handles, so they stay out of the dependencies.
-		$registered = wp_register_script( $handle, plugin_dir_url( $this->identity->file ) . $path, \array_values( \array_filter( $asset['dependencies'], 'is_string' ) ), $asset['version'], $args );
-		if ( $registered ) {
+		$dependencies = \array_values( \array_filter( $asset['dependencies'], 'is_string' ) );
+		$registered   = wp_register_script( $handle, plugin_dir_url( $this->identity->file ) . $path, $dependencies, $asset['version'], $args );
+
+		// Translations make WordPress load wp-i18n with the script, which a build that does not import it has no use for.
+		if ( $registered && \in_array( 'wp-i18n', $dependencies, true ) ) {
 			wp_set_script_translations( $handle, $this->identity->slug, plugin_dir_path( $this->identity->file ) . 'languages' );
 		}
 
