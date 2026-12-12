@@ -3,6 +3,7 @@
 namespace DeepWebSolutions\Framework\Core\AdminNotice;
 
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use DeepWebSolutions\Framework\Shared\Serialization\ArrayableInterface;
 use DeepWebSolutions\Framework\Shared\ValueObject\AbstractValueObject;
 
 \defined( 'ABSPATH' ) || exit;
@@ -17,7 +18,7 @@ use DeepWebSolutions\Framework\Shared\ValueObject\AbstractValueObject;
  *
  * @phpstan-type NoticeRow array{v: 1, id: string, message: string, type: value-of<NoticeType>, scope: value-of<NoticeScope>, persistent: bool, dismissible: bool, capability: string|null, screens: list<string>, expires_at: int|null, per_viewer: bool}
  */
-final readonly class Notice extends AbstractValueObject {
+final readonly class Notice extends AbstractValueObject implements ArrayableInterface {
 	// region FIELDS AND CONSTANTS
 
 	/**
@@ -104,7 +105,7 @@ final readonly class Notice extends AbstractValueObject {
 
 	// endregion
 
-	// region METHODS
+	// region INHERITED METHODS
 
 	/**
 	 * Returns the notice as a version 1 row of scalars and lists.
@@ -114,6 +115,7 @@ final readonly class Notice extends AbstractValueObject {
 	 *
 	 * @return  NoticeRow
 	 */
+	#[\Override]
 	public function to_array(): array {
 		return array(
 			'v'           => 1,
@@ -146,6 +148,7 @@ final readonly class Notice extends AbstractValueObject {
 	 *
 	 * @return  self|null
 	 */
+	#[\Override]
 	public static function from_array( array $row ): ?self {
 		// The version 1 defaults stay fixed even if a constructor default changes, so a stored row keeps its meaning.
 		$row += array(
