@@ -204,9 +204,7 @@ final class OptionRows {
 	 * @return  string
 	 */
 	protected static function serialize( string $name, mixed $value ): string {
-		if ( ! StoredData::is_storable_data( $value ) ) {
-			throw new InvalidArgumentException( "The value of option '$name' holds something other than scalars, null and arrays." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
-		}
+		StoredData::check_values( array( $name => $value ) );
 
 		$raw = maybe_serialize( $value );
 		return \is_scalar( $raw ) ? (string) $raw : '';
