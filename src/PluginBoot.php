@@ -109,7 +109,7 @@ final class PluginBoot {
 			 * @param   \Throwable $exception The failure that stopped the composition.
 			 */
 			do_action( "{$this->identity->hook_root}/boot/failed", $exception );
-			if ( self::is_development_environment() ) {
+			if ( \in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
 				throw $exception;
 			}
 
@@ -138,20 +138,6 @@ final class PluginBoot {
 		 * @version 2.0.0
 		 */
 		do_action( "{$this->identity->hook_root}/boot/succeeded" );
-	}
-
-	/**
-	 * Returns whether the site runs in a local or development environment, where the framework rethrows the failures it records.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @internal
-	 *
-	 * @return  bool
-	 */
-	public static function is_development_environment(): bool {
-		return \in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
 	}
 
 	// endregion

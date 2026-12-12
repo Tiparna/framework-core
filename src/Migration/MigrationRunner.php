@@ -6,7 +6,6 @@ use DeepWebSolutions\Framework\Bootstrap\Requirements;
 use DeepWebSolutions\Framework\Core\Clock\SystemClock;
 use DeepWebSolutions\Framework\Core\ComponentInterface;
 use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;
-use DeepWebSolutions\Framework\Core\PluginBoot;
 use DeepWebSolutions\Framework\Core\PluginIdentity;
 use DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
 use DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
@@ -328,7 +327,7 @@ final class MigrationRunner implements ComponentInterface {
 			);
 
 			// In production the lock stays until its hold expires, when a failing step runs again. Elsewhere the fixed step runs on the next request.
-			if ( PluginBoot::is_development_environment() ) {
+			if ( \in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
 				$this->release_lock();
 				throw $exception;
 			}
