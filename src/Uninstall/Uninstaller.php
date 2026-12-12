@@ -210,7 +210,7 @@ final class Uninstaller {
 	protected function uninstall_site(): void {
 		global $wpdb;
 
-		$failed = \count( $this->failures );
+		$failures_before = \count( $this->failures );
 		try {
 			foreach ( $this->footprint['cron_hooks'] ?? array() as $hook ) {
 				$wpdb->flush();
@@ -244,7 +244,7 @@ final class Uninstaller {
 			}
 
 			// A job that cannot be unscheduled only ever fires into a missing callback, so it is logged and never holds the uninstall back.
-			$unscheduling = \array_splice( $this->failures, $failed );
+			$unscheduling = \array_splice( $this->failures, $failures_before );
 			if ( array() !== $unscheduling ) {
 				new GuardedLogger( $this->identity, new ErrorLogLogger( $this->identity ) )->error( 'Uninstall could not unschedule: {jobs}', array( 'jobs' => \implode( '; ', $unscheduling ) ) );
 			}
@@ -278,7 +278,7 @@ final class Uninstaller {
 				foreach ( $this->get_matching_ids( $wpdb->posts, 'ID', 'post_type', $post_type ) as $post_id ) {
 					$wpdb->flush();
 					// WordPress removes only the terms of the taxonomies registered for the post's type, which its inactive plugin registered, so the rest go once the post is gone.
-					if ( $this->record_failure( "post $post_id of type $post_type", self::confirm_deleted( wp_delete_post( $post_id, true ) ) ) ) {
+					if ( ! $this->record_failure( "post $post_id of type $post_type", self::confirm_deleted( wp_delete_post( $post_id, true ) ) ) ) {
 						wp_delete_object_term_relationships( $post_id, $taxonomies );
 					}
 				}
@@ -300,7 +300,7 @@ final class Uninstaller {
 				foreach ( $meta_type['meta_tables'] as $table ) {
 					$wpdb->flush();
 					$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . $table ) ) ?? '' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A schema read.
-					if ( $this->record_failure( "the table $wpdb->prefix$table", $found ) && $wpdb->prefix . $table === $found ) {
+					if ( ! $this->record_failure( "the table $wpdb->prefix$table", $found ) && $wpdb->prefix . $table === $found ) {
 						$tables[] = $found;
 					}
 				}
@@ -350,7 +350,7 @@ final class Uninstaller {
 			}
 
 			// The consent row goes last and only after a clean pass, so an interrupted or failed run still consents on its retry.
-			if ( '' !== $this->args['consent']['option'] && \count( $this->failures ) === $failed ) {
+			if ( '' !== $this->args['consent']['option'] && \count( $this->failures ) === $failures_before ) {
 				$wpdb->flush();
 				$this->record_failure( "option {$this->args['consent']['option']}", delete_option( $this->args['consent']['option'] ) );
 			}
@@ -453,11 +453,11 @@ final class Uninstaller {
 			$result = $throwable;
 		}
 
-		return $this->record_failure( 'cleanup', $result );
+		return ! $this->record_failure( 'cleanup', $result );
 	}
 
 	/**
-	 * Records the failure of an operation that ran after the database's last error was flushed, and returns whether it did not fail.
+	 * Records the failure of an operation that ran after the database's last error was flushed, and returns whether it failed.
 	 *
 	 * WordPress's delete functions return false both for a missing row and for a failed query, so only the database error tells a failure apart.
 	 *
@@ -481,10 +481,10 @@ final class Uninstaller {
 		} elseif ( '' !== $wpdb->last_error ) {
 			$this->failures[] = "$subject: $wpdb->last_error";
 		} else {
-			return true;
+			return false;
 		}
 
-		return false;
+		return true;
 	}
 
 	/**
@@ -506,7 +506,7 @@ final class Uninstaller {
 
 		$wpdb->flush();
 		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT CAST( %i AS BINARY ) FROM %i WHERE %i LIKE %s', $column, $table, $column, $wpdb->esc_like( $prefix ) . '%' ) ?? '' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WordPress lists no option or meta key by prefix.
-		if ( ! $this->record_failure( "the names under $prefix in $table", $names ) ) {
+		if ( $this->record_failure( "the names under $prefix in $table", $names ) ) {
 			return array();
 		}
 
@@ -538,7 +538,7 @@ final class Uninstaller {
 		do {
 			$wpdb->flush();
 			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT %i AS id, %i AS value FROM %i WHERE %i = %s AND %i > %d ORDER BY %i LIMIT %d', $id_column, $column, $table, $column, $value, $id_column, $last, $id_column, self::ID_PAGE_SIZE ) ?? '', ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads every row, trashed posts and auto-drafts included.
-			if ( ! $this->record_failure( "the $value rows of $table", $rows ) ) {
+			if ( $this->record_failure( "the $value rows of $table", $rows ) ) {
 				return;
 			}
 
