@@ -104,7 +104,7 @@ final class CapabilityGrants implements ComponentInterface {
 			return;
 		}
 
-		// The request loaded both autoloaded rows once, at its start, and the run writes each back whole, so it reads them as stored; the roles come first, because a run records its pending grants before it makes them.
+		// The request loaded both autoloaded rows once, at its start, and the run writes each back whole, so it reads them as stored. The roles come first, because a run records its pending grants before it makes them.
 		try {
 			$stored = $roles->use_db ? OptionRows::get( $roles->role_key )?->value : null;
 			$row    = self::parse_row( OptionRows::get( $this->ledger_option )?->value );

@@ -331,7 +331,7 @@ final class MigrationRunner implements ComponentInterface {
 				)
 			);
 
-			// In production the lock stays until its hold expires, when a failing step runs again; elsewhere the fixed step runs on the next request.
+			// In production the lock stays until its hold expires, when a failing step runs again. Elsewhere the fixed step runs on the next request.
 			if ( PluginBoot::is_development_environment() ) {
 				$this->release_lock();
 				throw $exception;
