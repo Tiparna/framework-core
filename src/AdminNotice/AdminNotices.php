@@ -14,23 +14,13 @@ use Psr\Log\LoggerInterface as PsrLoggerInterface;
 /**
  * Keeps a plugin's admin notices, shows them in the admin, the post editor included, and lets users dismiss them through a REST endpoint.
  *
- * The slug names the plugin's REST namespace and, in snake case, roots its hooks, while the prefix names its storage keys. Each scope keeps its notices as one array by id: site notices in the {prefix}_notices option, network notices in the {prefix}_network_notices network option, user notices in the {prefix}_notices user option, and request notices in the instance, so components that add them must share it, and a plugin builds one instance, since the slug names its routes. A viewer's dismissals, and the one-shots shown to them that others still see, are kept in their {prefix}_hidden_notices user option, or for network notices in their {prefix}_network_hidden_notices user meta, keyed by network.
+ * The slug names the plugin's REST namespace and, in snake case, roots its hooks, while the prefix names the keys that NoticeStore keeps the notices and each viewer's dismissals under. Request notices live in the instance, so components that add them must share it, and a plugin builds one instance, since the slug names its routes.
  *
  * @since   2.0.0
  * @version 2.0.0
  */
 final class AdminNotices implements ComponentInterface {
 	// region FIELDS AND CONSTANTS
-
-	/**
-	 * The segments a prefix may not contain, because the storage keys put them after a prefix, so such a prefix could name another plugin's keys.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @var     list<string>
-	 */
-	protected const array RESERVED_SEGMENTS = array( 'network', 'hidden' );
 
 	/**
 	 * The scopes in the order their notices show.
@@ -43,14 +33,14 @@ final class AdminNotices implements ComponentInterface {
 	protected const array ORDER = array( NoticeScope::Network, NoticeScope::Site, NoticeScope::User, NoticeScope::Request );
 
 	/**
-	 * The rows of the request notices, by id.
+	 * The store of the plugin's notices and of each viewer's dismissals.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @var     array<mixed>
+	 * @var     NoticeStore
 	 */
-	protected array $request_notices = array();
+	protected NoticeStore $store;
 
 	/**
 	 * Whether this request showed a notice that carries a dismissal nonce.
@@ -81,10 +71,7 @@ final class AdminNotices implements ComponentInterface {
 		protected PluginIdentity $identity,
 		protected PsrLoggerInterface $logger
 	) {
-		if ( array() !== \array_intersect( \explode( '_', $identity->prefix ), self::RESERVED_SEGMENTS ) ) {
-			throw new InvalidArgumentException( "Notices prefix '$identity->prefix' has a 'network' or 'hidden' segment." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
-		}
-
+		$this->store  = new NoticeStore( $identity );
 		$this->logger = new GuardedLogger( $identity, $logger );
 	}
 
@@ -107,7 +94,7 @@ final class AdminNotices implements ComponentInterface {
 	 * @return  list<Notice>
 	 */
 	public function get_notices( NoticeScope $scope, int $user_id = 0 ): array {
-		return \array_values( $this->read( $scope, $this->get_owner( $scope, $user_id ) ) );
+		return \array_values( $this->store->read( $scope, $this->store->get_owner( $scope, $user_id ) ) );
 	}
 
 	// endregion
@@ -153,11 +140,11 @@ final class AdminNotices implements ComponentInterface {
 			_doing_it_wrong( __METHOD__, esc_html( "Request notice '$notice->id' was added after the admin notices showed, so it does not show." ), '2.0.0' );
 		}
 
-		$owner = $this->get_owner( $notice->scope, $user_id );
+		$owner = $this->store->get_owner( $notice->scope, $user_id );
 		try {
-			$notices                = $this->read( $notice->scope, $owner );
+			$notices                = $this->store->read( $notice->scope, $owner );
 			$notices[ $notice->id ] = $notice;
-			$this->write( $notice->scope, $owner, $notices );
+			$this->store->write( $notice->scope, $owner, $notices );
 		} catch ( \Throwable $exception ) {
 			$this->log( 'Could not add a {scope} notice: {message}', $notice->scope, $exception );
 		}
@@ -179,7 +166,7 @@ final class AdminNotices implements ComponentInterface {
 	 * @return  void
 	 */
 	public function remove( string $id, NoticeScope $scope, int $user_id = 0 ): void {
-		$this->delete( $scope, $this->get_owner( $scope, $user_id ), $id );
+		$this->store->delete( $scope, $this->store->get_owner( $scope, $user_id ), $id );
 	}
 
 	// endregion
@@ -404,10 +391,10 @@ final class AdminNotices implements ComponentInterface {
 		}
 
 		try {
-			$owner  = $this->get_owner( $scope, 0 );
+			$owner  = $this->store->get_owner( $scope, 0 );
 			$notice = null;
 			if ( NoticeScope::Request !== $scope ) {
-				$notice = $this->read( $scope, $owner )[ $id ] ?? null;
+				$notice = $this->store->read( $scope, $owner )[ $id ] ?? null;
 				if ( \is_null( $notice ) ) {
 					return new \WP_Error( 'rest_notice_invalid_id', 'No stored notice has that id.', array( 'status' => 404 ) );
 				}
@@ -417,7 +404,7 @@ final class AdminNotices implements ComponentInterface {
 				}
 			}
 
-			$changed = ! \is_null( $notice ) && $notice->is_shared() ? $this->delete( $scope, $owner, $id ) : $this->hide( $scope, $id, $user_id, 'dismissed' );
+			$changed = ! \is_null( $notice ) && $notice->is_shared() ? $this->store->delete( $scope, $owner, $id ) : $this->store->hide( $scope, $id, $user_id, 'dismissed' );
 		} catch ( \Throwable $exception ) {
 			$this->log( 'Could not dismiss a {scope} notice: {message}', $scope, $exception );
 			return new \WP_Error( 'rest_notice_store_error', 'The notice store failed.', array( 'status' => 500 ) );
@@ -531,7 +518,7 @@ final class AdminNotices implements ComponentInterface {
 			}
 
 			try {
-				foreach ( $this->read( $scope, $this->get_owner( $scope, 0 ) ) as $notice ) {
+				foreach ( $this->store->read( $scope, $this->store->get_owner( $scope, 0 ) ) as $notice ) {
 					if ( $block_editor && ( $notice->persistent || array() !== $notice->screens ) ) {
 						continue;
 					}
@@ -544,8 +531,7 @@ final class AdminNotices implements ComponentInterface {
 						continue;
 					}
 
-					$state = $notice->is_shared() ? null : ( $this->get_hidden( $scope, $user_id )[ self::get_hidden_key( $scope, $notice->id ) ]['state'] ?? null );
-					if ( 'dismissed' === $state || ( 'delivered' === $state && ! $notice->persistent ) ) {
+					if ( $this->store->is_hidden( $notice, $user_id ) ) {
 						continue;
 					}
 
@@ -590,204 +576,13 @@ final class AdminNotices implements ComponentInterface {
 
 		try {
 			if ( NoticeScope::Request === $notice->scope || NoticeScope::User === $notice->scope || $notice->is_shared() ) {
-				$this->delete( $notice->scope, $this->get_owner( $notice->scope, 0 ), $notice->id );
+				$this->store->delete( $notice->scope, $this->store->get_owner( $notice->scope, 0 ), $notice->id );
 			} else {
-				$this->hide( $notice->scope, $notice->id, get_current_user_id(), 'delivered' );
+				$this->store->hide( $notice->scope, $notice->id, get_current_user_id(), 'delivered' );
 			}
 		} catch ( \Throwable $exception ) {
 			$this->log( 'Could not acknowledge a {scope} notice: {message}', $notice->scope, $exception );
 		}
-	}
-
-	/**
-	 * Returns the owner of the scope's notices: 0 for the request, otherwise the user, or the current blog or network, so code inside switch_to_blog() addresses the switched site.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   NoticeScope $scope   The scope.
-	 * @param   int         $user_id The user of user notices, where 0 is the current user.
-	 *
-	 * @throws  InvalidArgumentException Thrown when a user is given for another scope.
-	 * @throws  LogicException           Thrown when user notices have no user and nobody is logged in.
-	 *
-	 * @return  int
-	 */
-	protected function get_owner( NoticeScope $scope, int $user_id ): int {
-		if ( NoticeScope::User !== $scope ) {
-			if ( 0 !== $user_id ) {
-				throw new InvalidArgumentException( "A $scope->value notice belongs to no user, but user '$user_id' was given." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
-			}
-
-			return match ( $scope ) {
-				NoticeScope::Request => 0,
-				NoticeScope::Site    => get_current_blog_id(),
-				default              => get_current_network_id(),
-			};
-		}
-
-		$user_id = $user_id ?: get_current_user_id();
-		if ( $user_id < 1 ) {
-			throw new LogicException( "A user notice needs a user, but it has user '$user_id'." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
-		}
-
-		return $user_id;
-	}
-
-	/**
-	 * Returns the owner's unexpired notices of the scope by id.
-	 *
-	 * An entry that is not a valid notice of the scope, or has expired, is left out, and the scope's next write drops it.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   NoticeScope $scope The scope.
-	 * @param   int         $owner The owner.
-	 *
-	 * @return  array<string, Notice>
-	 */
-	protected function read( NoticeScope $scope, int $owner ): array {
-		$rows = match ( $scope ) {
-			NoticeScope::Request => $this->request_notices,
-			NoticeScope::User    => get_user_option( "{$this->identity->prefix}_notices", $owner ),
-			NoticeScope::Site    => get_option( "{$this->identity->prefix}_notices" ),
-			NoticeScope::Network => get_network_option( $owner, "{$this->identity->prefix}_network_notices" ),
-		};
-
-		$notices = array();
-		foreach ( \is_array( $rows ) ? $rows : array() as $row ) {
-			$notice = \is_array( $row ) ? Notice::from_array( $row ) : null;
-			if ( ! \is_null( $notice ) && $scope === $notice->scope && ( \is_null( $notice->expires_at ) || $notice->expires_at > \time() ) ) {
-				$notices[ $notice->id ] = $notice;
-			}
-		}
-
-		return $notices;
-	}
-
-	/**
-	 * Writes the owner's notices of the scope, replacing those stored.
-	 *
-	 * User options go through wp_slash(), because the meta API unslashes what it stores.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   NoticeScope           $scope   The scope.
-	 * @param   int                   $owner   The owner.
-	 * @param   array<string, Notice> $notices The notices by id.
-	 *
-	 * @return  void
-	 */
-	protected function write( NoticeScope $scope, int $owner, array $notices ): void {
-		$rows = \array_map( static fn ( Notice $notice ): array => $notice->to_array(), $notices );
-		match ( $scope ) {
-			NoticeScope::Request => $this->request_notices = $rows,
-			NoticeScope::User    => update_user_option( $owner, "{$this->identity->prefix}_notices", wp_slash( $rows ) ),
-			NoticeScope::Site    => update_option( "{$this->identity->prefix}_notices", $rows, false ),
-			NoticeScope::Network => update_network_option( $owner, "{$this->identity->prefix}_network_notices", $rows ),
-		};
-	}
-
-	/**
-	 * Deletes the owner's notice of the scope with the given id, and returns whether it was there.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   NoticeScope $scope The scope.
-	 * @param   int         $owner The owner.
-	 * @param   string      $id    The notice's id.
-	 *
-	 * @return  bool
-	 */
-	protected function delete( NoticeScope $scope, int $owner, string $id ): bool {
-		$notices = $this->read( $scope, $owner );
-		if ( ! isset( $notices[ $id ] ) ) {
-			return false;
-		}
-
-		unset( $notices[ $id ] );
-		$this->write( $scope, $owner, $notices );
-		return true;
-	}
-
-	/**
-	 * Returns the user's dismissals and showings of the scope's notices, keyed as get_hidden_key() keys them: per site, or installation-wide for network notices.
-	 *
-	 * The two keys differ in name, because get_user_option() falls back to a network-wide key of the same name. An invalid entry is left out, and the next write drops it.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   NoticeScope $scope   The scope.
-	 * @param   int         $user_id The user.
-	 *
-	 * @return  array<string, array{state: string, at: int}>
-	 */
-	protected function get_hidden( NoticeScope $scope, int $user_id ): array {
-		$stored = NoticeScope::Network === $scope ? get_user_meta( $user_id, "{$this->identity->prefix}_network_hidden_notices", true ) : get_user_option( "{$this->identity->prefix}_hidden_notices", $user_id );
-
-		$hidden = array();
-		foreach ( \is_array( $stored ) ? $stored : array() as $key => $entry ) {
-			if ( \is_string( $key ) && \is_array( $entry ) && \is_string( $entry['state'] ?? null ) && \is_int( $entry['at'] ?? null ) ) {
-				$hidden[ $key ] = array(
-					'state' => $entry['state'],
-					'at'    => $entry['at'],
-				);
-			}
-		}
-
-		return $hidden;
-	}
-
-	/**
-	 * Returns the key of a notice's entry among a user's dismissals and showings, which names a network notice's network, because user meta is shared by every network of an installation.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   NoticeScope $scope The notice's scope.
-	 * @param   string      $id    The notice's id.
-	 *
-	 * @return  string
-	 */
-	protected static function get_hidden_key( NoticeScope $scope, string $id ): string {
-		return NoticeScope::Network === $scope ? 'network:' . get_current_network_id() . ":$id" : "$scope->value:$id";
-	}
-
-	/**
-	 * Records the user's dismissal or showing of a notice, replacing an earlier one, and returns whether it changed.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   NoticeScope $scope   The notice's scope.
-	 * @param   string      $id      The notice's id.
-	 * @param   int         $user_id The user.
-	 * @param   string      $state   Either 'dismissed' or 'delivered'.
-	 *
-	 * @return  bool
-	 */
-	protected function hide( NoticeScope $scope, string $id, int $user_id, string $state ): bool {
-		$hidden = $this->get_hidden( $scope, $user_id );
-		$key    = self::get_hidden_key( $scope, $id );
-		if ( ( $hidden[ $key ]['state'] ?? null ) === $state ) {
-			return false;
-		}
-
-		$hidden[ $key ] = array(
-			'state' => $state,
-			'at'    => \time(),
-		);
-		if ( NoticeScope::Network === $scope ) {
-			update_user_meta( $user_id, "{$this->identity->prefix}_network_hidden_notices", wp_slash( $hidden ) );
-		} else {
-			update_user_option( $user_id, "{$this->identity->prefix}_hidden_notices", wp_slash( $hidden ) );
-		}
-
-		return true;
 	}
 
 	/**
