@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Uninstall;
+namespace DeepWebSolutions\Framework\Core\Uninstallation;
 
 use DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
 use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;

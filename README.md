@@ -66,7 +66,7 @@ return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/sco
 
 ## Usage
 
-`PluginBoot` runs a plugin's composition inside the boot error boundary, and `PluginKernel` registers its components, each a `ComponentInterface` that `ConditionalComponentInterface` gates and `CompositeComponentInterface` groups. `AdminNotice/` holds the notices, `Asset/` the script and style registration, `Caching/` two PSR-16 caches, `Clock/` a PSR-20 clock, `Logging/` the PSR-3 loggers, `Migration/` the migration runner, `Permission/` the capability grants, `Scheduling/` the scheduler with its hook and recurrence types, `Storage/` the lock and the option rows, and `Uninstall/` the engine `uninstall.php` runs.
+`PluginBoot` runs a plugin's composition inside the boot error boundary, and `PluginKernel` registers its components, each a `ComponentInterface` that `ConditionalComponentInterface` gates and `CompositeComponentInterface` groups. `AdminNotice/` holds the notices, `Asset/` the script and style registration, `Caching/` two PSR-16 caches, `Capability/` the capability grants, `Clock/` a PSR-20 clock, `Logging/` the PSR-3 loggers, `Migration/` the migration runner, `Scheduling/` the scheduler with its hook and recurrence types, `Storage/` the lock and the option rows, and `Uninstallation/` the engine `uninstall.php` runs.
 
 The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
 
