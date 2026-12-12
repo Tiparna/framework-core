@@ -16,6 +16,20 @@ use DeepWebSolutions\Framework\Shared\ValueObject\AbstractValueObject;
  * @version 2.0.0
  */
 final readonly class ScheduledHook extends AbstractValueObject {
+	// region FIELDS AND CONSTANTS
+
+	/**
+	 * The hook name, which the constructor holds to 1 to 191 bytes without whitespace, other than '0'.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @var     non-falsy-string
+	 */
+	public string $hook;
+
+	// endregion
+
 	// region MAGIC METHODS
 
 	/**
@@ -30,7 +44,7 @@ final readonly class ScheduledHook extends AbstractValueObject {
 	 * @throws  InvalidArgumentException Thrown when the hook name or the arguments do not fit both schedulers.
 	 */
 	public function __construct(
-		public string $hook,
+		string $hook,
 		public array $args = array()
 	) {
 		if ( ! \array_is_list( $args ) || ! \array_all( $args, static fn ( mixed $arg ): bool => \is_int( $arg ) || \is_string( $arg ) || \is_bool( $arg ) || \is_null( $arg ) ) ) {
@@ -45,6 +59,8 @@ final readonly class ScheduledHook extends AbstractValueObject {
 		if ( \strlen( (string) wp_json_encode( $args ) ) > 8000 ) { // Action Scheduler refuses arguments whose wp_json_encode() output exceeds 8,000 bytes.
 			throw new InvalidArgumentException( "The arguments of hook '$hook' exceed 8,000 bytes of JSON." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
 		}
+
+		$this->hook = $hook;
 	}
 
 	// endregion

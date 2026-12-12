@@ -133,7 +133,7 @@ final class MigrationRunner implements ComponentInterface {
 		$this->option         = "{$identity->prefix}_revision";
 		$this->clock          = $clock ?? new SystemClock();
 		$this->lock           = new Lock( $identity, 'revision_lock', self::LOCK_TTL, $this->clock );
-		$this->scheduled_hook = new ScheduledHook( $this->get_hook() );
+		$this->scheduled_hook = new ScheduledHook( "{$identity->hook_root}/migration/run" );
 		$this->owner          = wp_generate_uuid4();
 		$this->logger         = new GuardedLogger( $identity, $logger );
 	}
@@ -169,9 +169,9 @@ final class MigrationRunner implements ComponentInterface {
 	#[\Override]
 	public function register_hooks(): void {
 		add_action( 'wp_loaded', array( $this, 'run' ) );
-		add_action( $this->get_hook(), array( $this, 'run' ) );
+		add_action( $this->scheduled_hook->hook, array( $this, 'run' ) );
 		add_action( 'all_admin_notices', array( $this, 'render_notice' ) );
-		add_action( "admin_post_{$this->get_hook()}_now", array( $this, 'run_now' ) );
+		add_action( "admin_post_{$this->scheduled_hook->hook}_now", array( $this, 'run_now' ) );
 	}
 
 	// endregion
@@ -203,7 +203,7 @@ final class MigrationRunner implements ComponentInterface {
 			}
 
 			// Outside the hook a pending batched step only schedules the hook and takes no lock, and a stale cached revision at worst leaves plain steps to the hook, which runs them too.
-			if ( ! doing_action( $this->get_hook() ) ) {
+			if ( ! doing_action( $this->scheduled_hook->hook ) ) {
 				$this->schedule_continuation();
 				return;
 			}
@@ -283,7 +283,7 @@ final class MigrationRunner implements ComponentInterface {
 
 				$memory_limit = wp_convert_hr_to_bytes( (string) \ini_get( 'memory_limit' ) );
 				$spent        = ! \is_null( $this->deadline ) && ( $this->get_time() >= $this->deadline || ( 0 < $memory_limit && \memory_get_usage( true ) > 0.9 * $memory_limit ) );
-				if ( $spent || ( $step instanceof BatchedMigrationStepInterface && ! doing_action( $this->get_hook() ) ) ) {
+				if ( $spent || ( $step instanceof BatchedMigrationStepInterface && ! doing_action( $this->scheduled_hook->hook ) ) ) {
 					$this->release_lock(); // The lock goes first, so that the continuation can take it.
 					$this->schedule_continuation();
 					return;
@@ -356,7 +356,7 @@ final class MigrationRunner implements ComponentInterface {
 		$name    = get_plugin_data( $this->identity->file, false )['Name'];
 		$error   = $this->get_error();
 		$batched = $this->steps[ $revision ] instanceof BatchedMigrationStepInterface;
-		$run_now = esc_url( wp_nonce_url( admin_url( "admin-post.php?action={$this->get_hook()}_now" ), "{$this->get_hook()}_now" ) );
+		$run_now = esc_url( wp_nonce_url( admin_url( "admin-post.php?action={$this->scheduled_hook->hook}_now" ), "{$this->scheduled_hook->hook}_now" ) );
 		if ( ! \is_null( $error ) ) {
 			Requirements::print_admin_notice(
 				$batched
@@ -401,7 +401,7 @@ final class MigrationRunner implements ComponentInterface {
 	 * @return  void
 	 */
 	public function run_now(): void {
-		check_admin_referer( "{$this->get_hook()}_now" );
+		check_admin_referer( "{$this->scheduled_hook->hook}_now" );
 		if ( ! current_user_can( 'activate_plugins' ) ) {
 			wp_die( '', '', 403 );
 		}
@@ -412,7 +412,7 @@ final class MigrationRunner implements ComponentInterface {
 		 * @since   2.0.0
 		 * @version 2.0.0
 		 */
-		do_action( $this->get_hook() );
+		do_action( $this->scheduled_hook->hook );
 
 		wp_safe_redirect( wp_get_referer() ?: admin_url() );
 		exit;
@@ -588,18 +588,6 @@ final class MigrationRunner implements ComponentInterface {
 	 */
 	protected function get_time(): float {
 		return (float) $this->clock->now()->format( 'U.u' );
-	}
-
-	/**
-	 * Returns the runner's scheduled hook.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @return  non-empty-string
-	 */
-	protected function get_hook(): string {
-		return "{$this->identity->hook_root}/migration/run";
 	}
 
 	// endregion
