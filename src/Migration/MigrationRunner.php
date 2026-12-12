@@ -228,11 +228,7 @@ final class MigrationRunner implements ComponentInterface {
 
 		$revision = null;
 		try {
-			try {
-				$row = OptionRows::get( $this->option );
-			} catch ( RuntimeException $exception ) {
-				throw new RuntimeException( "Could not read the stored data revision: {$exception->getMessage()}", 0, $exception ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
-			}
+			$row = OptionRows::get( $this->option );
 
 			// A malformed revision stops the run, because reading it as 0 would run every step again.
 			$stored = \is_null( $row ) ? 0 : \filter_var( $row->raw, \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE );
