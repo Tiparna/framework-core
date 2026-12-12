@@ -2,7 +2,6 @@
 
 namespace DeepWebSolutions\Framework\Core\Migration;
 
-use DeepWebSolutions\Framework\Bootstrap\Requirements;
 use DeepWebSolutions\Framework\Core\Clock\SystemClock;
 use DeepWebSolutions\Framework\Core\ComponentInterface;
 use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;
@@ -155,6 +154,28 @@ final class MigrationRunner implements ComponentInterface {
 		return \max( 0, \filter_var( get_option( $option, 0 ), \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE ) ?? 0 );
 	}
 
+	/**
+	 * Returns whether the next pending step is batched and the last run's error message, or null when no step is pending.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @internal
+	 *
+	 * @return  array{batched: bool, error: string|null}|null
+	 */
+	public function get_status(): ?array {
+		$revision = self::get_revision( $this->option );
+		if ( $revision >= \count( $this->steps ) ) {
+			return null;
+		}
+
+		return array(
+			'batched' => $this->steps[ $revision ] instanceof BatchedMigrationStepInterface,
+			'error'   => $this->get_error()['message'] ?? null,
+		);
+	}
+
 	// endregion
 
 	// region INHERITED METHODS
@@ -169,8 +190,7 @@ final class MigrationRunner implements ComponentInterface {
 	public function register_hooks(): void {
 		add_action( 'wp_loaded', array( $this, 'run' ) );
 		add_action( $this->scheduled_hook->hook, array( $this, 'run' ) );
-		add_action( 'all_admin_notices', array( $this, 'render_notice' ) );
-		add_action( "admin_post_{$this->scheduled_hook->hook}_now", array( $this, 'run_now' ) );
+		new MigrationNotice( $this->identity, $this, $this->scheduled_hook )->register_hooks();
 	}
 
 	// endregion
@@ -336,85 +356,6 @@ final class MigrationRunner implements ComponentInterface {
 		}
 
 		$this->release_lock();
-	}
-
-	/**
-	 * Tells users who can activate plugins, while steps are pending, that the last run failed or that a batched step is running in the background, with a link that runs a pending batched step now.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @return  void
-	 */
-	public function render_notice(): void {
-		$revision = self::get_revision( $this->option );
-		if ( $revision >= \count( $this->steps ) ) {
-			return;
-		}
-
-		$name    = get_plugin_data( $this->identity->file, false )['Name'];
-		$error   = $this->get_error();
-		$batched = $this->steps[ $revision ] instanceof BatchedMigrationStepInterface;
-		$run_now = esc_url( wp_nonce_url( admin_url( "admin-post.php?action={$this->scheduled_hook->hook}_now" ), "{$this->scheduled_hook->hook}_now" ) );
-		if ( ! \is_null( $error ) ) {
-			Requirements::print_admin_notice(
-				$batched
-					? \sprintf(
-						/* translators: 1: The plugin's name. 2: The error message. 3: The URL that runs the update now. */
-						__( '%1$s could not update its data, so features that need the update stay off. Error: %2$s <a href="%3$s">Run the update now</a>.', 'wp-framework' ),
-						esc_html( $name ),
-						esc_html( $error['message'] ),
-						$run_now
-					)
-					: \sprintf(
-						/* translators: 1: The plugin's name. 2: The error message. */
-						esc_html__( '%1$s could not update its data, so features that need the update stay off. Error: %2$s', 'wp-framework' ),
-						esc_html( $name ),
-						esc_html( $error['message'] )
-					)
-			);
-			return;
-		}
-
-		if ( $batched ) {
-			Requirements::print_admin_notice(
-				\sprintf(
-					/* translators: 1: The plugin's name. 2: The URL that runs the update now. */
-					__( '%1$s is updating its data in the background. <a href="%2$s">Run the update now</a>.', 'wp-framework' ),
-					esc_html( $name ),
-					$run_now
-				),
-				array( 'type' => 'info' )
-			);
-		}
-	}
-
-	/**
-	 * Runs the runner's scheduled hook once in this request for a user who can activate plugins, then returns to the referring page.
-	 *
-	 * It serves sites whose scheduler does not advance, such as sites with WP-Cron disabled and no system cron.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @return  void
-	 */
-	public function run_now(): void {
-		check_admin_referer( "{$this->scheduled_hook->hook}_now" );
-		if ( ! current_user_can( 'activate_plugins' ) ) {
-			wp_die( '', '', 403 );
-		}
-
-		/**
-		 * Fires the data migration runner's scheduled hook from its Run now link.
-		 *
-		 * @since   2.0.0
-		 * @version 2.0.0
-		 */
-		do_action( $this->scheduled_hook->hook );
-
-		wp_safe_redirect( wp_get_referer() ?: admin_url() );
-		exit;
 	}
 
 	// endregion
