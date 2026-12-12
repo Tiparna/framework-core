@@ -389,22 +389,17 @@ final class AdminNotices implements ComponentInterface {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   \WP_REST_Request<array<string, mixed>> $request The request, with the notice's scope and id and its dismissal nonce.
+	 * @param   \WP_REST_Request<array{scope: string, id: string, nonce: string}> $request The request, with the notice's scope and id and its dismissal nonce, which the route's schema validates.
 	 *
 	 * @return  \WP_REST_Response|\WP_Error
 	 */
 	public function rest_dismiss( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$params  = $request->get_params();
-		$scope   = \is_string( $params['scope'] ?? null ) ? NoticeScope::tryFrom( $params['scope'] ) : null;
-		$id      = $params['id'] ?? null;
-		$nonce   = $params['nonce'] ?? null;
+		$scope   = NoticeScope::from( $params['scope'] );
+		$id      = $params['id'];
 		$user_id = get_current_user_id();
 
-		if ( \is_null( $scope ) || ! \is_string( $id ) || 1 !== \preg_match( Notice::ID_PATTERN, $id ) || ! \is_string( $nonce ) ) {
-			return new \WP_Error( 'rest_invalid_param', 'The notice scope, id or nonce is invalid.', array( 'status' => 400 ) );
-		}
-
-		if ( false === wp_verify_nonce( $nonce, $this->get_nonce_action( $scope, $id ) ) ) {
+		if ( false === wp_verify_nonce( $params['nonce'], $this->get_nonce_action( $scope, $id ) ) ) {
 			return new \WP_Error( 'rest_forbidden', 'The nonce does not match a notice shown to this user.', array( 'status' => 403 ) );
 		}
 
