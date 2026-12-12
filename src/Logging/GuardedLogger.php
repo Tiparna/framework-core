@@ -27,12 +27,12 @@ final class GuardedLogger extends AbstractLogger {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   PsrLoggerInterface $logger   The logger that receives every record.
 	 * @param   PluginIdentity     $identity The identity of the plugin, whose slug starts a record written to the PHP error log.
+	 * @param   PsrLoggerInterface $logger   The logger that receives every record.
 	 */
 	public function __construct(
-		protected PsrLoggerInterface $logger,
-		protected PluginIdentity $identity
+		protected PluginIdentity $identity,
+		protected PsrLoggerInterface $logger
 	) {}
 
 	// endregion

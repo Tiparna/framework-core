@@ -85,7 +85,7 @@ final class AdminNotices implements ComponentInterface {
 			throw new InvalidArgumentException( "Notices prefix '$identity->prefix' has a 'network' or 'hidden' segment." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
 		}
 
-		$this->logger = new GuardedLogger( $logger, $identity );
+		$this->logger = new GuardedLogger( $identity, $logger );
 	}
 
 	// endregion

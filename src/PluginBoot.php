@@ -46,7 +46,7 @@ final class PluginBoot {
 		protected PluginIdentity $identity,
 		protected PsrLoggerInterface $logger
 	) {
-		$this->logger = new GuardedLogger( $logger, $identity );
+		$this->logger = new GuardedLogger( $identity, $logger );
 	}
 
 	// endregion

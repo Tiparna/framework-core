@@ -57,7 +57,7 @@ final class CapabilityGrants implements ComponentInterface {
 		protected PsrLoggerInterface $logger
 	) {
 		$this->ledger_option = "{$identity->prefix}_capabilities";
-		$this->logger        = new GuardedLogger( $logger, $identity );
+		$this->logger        = new GuardedLogger( $identity, $logger );
 
 		foreach ( $grants as $role => $caps ) {
 			if ( ! \is_string( $role ) || '' === $role || ! \is_array( $caps ) || ! \array_is_list( $caps ) || ! \array_all( $caps, static fn ( mixed $cap ): bool => \is_string( $cap ) && '' !== $cap ) ) {

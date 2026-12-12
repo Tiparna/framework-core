@@ -135,7 +135,7 @@ final class MigrationRunner implements ComponentInterface {
 		$this->lock           = new Lock( $identity, 'revision_lock', self::LOCK_TTL, $this->clock );
 		$this->scheduled_hook = new ScheduledHook( $this->get_hook() );
 		$this->owner          = wp_generate_uuid4();
-		$this->logger         = new GuardedLogger( $logger, $identity );
+		$this->logger         = new GuardedLogger( $identity, $logger );
 	}
 
 	// endregion
