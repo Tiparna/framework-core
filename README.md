@@ -12,16 +12,16 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wp-framework-core": "^2.0"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" }
-  ],
-  "minimum-stability": "dev",
-  "prefer-stable": true
+	"require-dev": {
+		"ahegyes/wp-framework-core": "^2.0"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" }
+	],
+	"minimum-stability": "dev",
+	"prefer-stable": true
 }
 ```
 
@@ -35,26 +35,26 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wordpress-configs": "^2.0",
-    "humbug/php-scoper": "^0.18",
-    "laravel/serializable-closure": "^2.1",
-    "php-di/php-di": "^7.1.1"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-  ],
-  "autoload": {
-    "psr-4": { "Acme\\PersonaCore\\": "src/" },
-    "files": [ "vendor-prefixed/scoper-autoload.php" ]
-  },
-  "scripts": {
-    "post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
-  },
-  "extra": {
-    "scoping-prefix": "Acme\\PersonaCore\\Scoped",
-    "text-domain": "acme-persona-core"
-  }
+	"require-dev": {
+		"ahegyes/wordpress-configs": "^2.0",
+		"humbug/php-scoper": "^0.18",
+		"laravel/serializable-closure": "^2.1",
+		"php-di/php-di": "^7.1.1"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
+	],
+	"autoload": {
+		"psr-4": { "Acme\\PersonaCore\\": "src/" },
+		"files": [ "vendor-prefixed/scoper-autoload.php" ]
+	},
+	"scripts": {
+		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+	},
+	"extra": {
+		"scoping-prefix": "Acme\\PersonaCore\\Scoped",
+		"text-domain": "acme-persona-core"
+	}
 }
 ```
 
