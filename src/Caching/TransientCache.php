@@ -175,6 +175,7 @@ final class TransientCache implements PsrCacheInterface {
 				$name = $this->get_name( $key );
 				\array_push( $options, "_transient_$name", "_transient_timeout_$name" );
 			}
+
 			wp_prime_option_caches( $options );
 		}
 

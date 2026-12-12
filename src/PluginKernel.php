@@ -104,6 +104,7 @@ final class PluginKernel {
 			if ( isset( $this->visited[ $class ] ) ) {
 				throw new LogicException( "Component '$class' appears twice in the tree." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
 			}
+
 			$this->visited[ $class ] = true;
 
 			if ( \is_a( $class, ConditionalComponentInterface::class, true ) && ! $class::should_load() ) {

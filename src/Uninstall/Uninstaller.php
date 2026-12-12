@@ -127,6 +127,7 @@ final class Uninstaller {
 				);
 			}
 		}
+
 		$args['meta_types'] = $meta_types;
 
 		$uninstaller = new self(
@@ -219,6 +220,7 @@ final class Uninstaller {
 				} catch ( \Throwable $throwable ) {
 					$result = $throwable;
 				}
+
 				$this->record_failure( "cron hook $hook", $result );
 			}
 
@@ -227,6 +229,7 @@ final class Uninstaller {
 				foreach ( $this->footprint['as_hooks'] ?? array() as $hook ) {
 					$jobs[ "Action Scheduler hook $hook" ] = array( $hook );
 				}
+
 				foreach ( $this->footprint['as_groups'] ?? array() as $group ) {
 					$jobs[ "Action Scheduler group $group" ] = array( '', array(), $group );
 				}
@@ -239,6 +242,7 @@ final class Uninstaller {
 					} catch ( \Throwable $throwable ) {
 						$result = $throwable;
 					}
+
 					$this->record_failure( $subject, $result );
 				}
 			}
@@ -252,6 +256,7 @@ final class Uninstaller {
 			if ( 'yes' !== get_option( $this->args['consent']['option'] ) && ! self::is_constant_true( $this->args['consent']['constant'] ) ) {
 				return;
 			}
+
 			$this->consented = true;
 
 			if ( ! $this->run_cleanup( 'site' ) ) { // A failed cleanup keeps the footprint, so its retry still finds every row it reads.
@@ -262,6 +267,7 @@ final class Uninstaller {
 			foreach ( $this->footprint['option_prefixes'] ?? array() as $prefix ) {
 				$options = \array_merge( $options, $this->get_names_by_prefix( $wpdb->options, 'option_name', $prefix ) );
 			}
+
 			foreach ( \array_diff( \array_unique( $options ), array( $this->args['consent']['option'] ) ) as $option ) {
 				$wpdb->flush();
 				$this->record_failure( "option $option", delete_option( $option ) );
@@ -312,11 +318,13 @@ final class Uninstaller {
 						$keys = \array_merge( $keys, $this->get_names_by_prefix( $table, 'meta_key', $prefix ) );
 					}
 				}
+
 				$keys = \array_values( \array_unique( $keys ) );
 
 				if ( '' !== $meta_type['meta_type'] ) {
 					$this->delete_meta_keys( $meta_type['meta_type'], $keys );
 				}
+
 				foreach ( $tables as $table ) {
 					foreach ( $keys as $key ) {
 						$wpdb->flush();

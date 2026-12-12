@@ -476,6 +476,7 @@ final class AdminNotices implements ComponentInterface {
 							'url'   => $url,
 						);
 					}
+
 					$url = null;
 				}
 			}

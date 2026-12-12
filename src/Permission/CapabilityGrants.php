@@ -194,6 +194,7 @@ final class CapabilityGrants implements ComponentInterface {
 				}
 			}
 		}
+
 		foreach ( $revoked as $role => $caps ) {
 			$kept = self::get_capabilities( $stored, $role );
 			foreach ( $caps as $cap ) {
