@@ -20,10 +20,12 @@ final class PluginBoot {
 	/**
 	 * The outcome of the composition, where blocked means that it reported an unmet requirement.
 	 *
+	 * It is a string, not an enum, so code outside the plugin's scoped namespace can compare and print it.
+	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @var     'pending'|'blocked'|'failed'|'booted'
+	 * @var     'pending'|'blocked'|'failed'|'succeeded'
 	 */
 	protected(set) string $status = 'pending';
 
@@ -127,7 +129,7 @@ final class PluginBoot {
 			return;
 		}
 
-		$this->status = 'booted';
+		$this->status = 'succeeded';
 
 		/**
 		 * Fires when the plugin's composition completed.
