@@ -37,6 +37,36 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 		PsrLogLevel::DEBUG     => 100,
 	);
 
+	/**
+	 * The severity of the lowest level logged, or null for the WP_DEBUG default.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @var     int|null
+	 */
+	protected ?int $threshold = null;
+
+	// endregion
+
+	// region MAGIC METHODS
+
+	/**
+	 * Constructor.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   string|null $threshold Optional. The lowest level to log, which replaces the default of warning, or of every level under WP_DEBUG. Default is null.
+	 *
+	 * @throws  PsrInvalidArgumentException Thrown when the threshold is not a PSR-3 level.
+	 */
+	public function __construct( ?string $threshold = null ) {
+		if ( ! \is_null( $threshold ) ) {
+			$this->threshold = self::get_severity( $threshold );
+		}
+	}
+
 	// endregion
 
 	// region METHODS
@@ -65,15 +95,15 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	}
 
 	/**
-	 * Returns the severity of the lowest level logged without a threshold of the logger's own: debug under WP_DEBUG, and warning otherwise.
+	 * Returns the severity of the lowest level logged: the threshold's, or without one, debug under WP_DEBUG and warning otherwise.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
 	 * @return  int
 	 */
-	protected static function get_default_threshold(): int {
-		return self::SEVERITIES[ \defined( 'WP_DEBUG' ) && WP_DEBUG ? PsrLogLevel::DEBUG : PsrLogLevel::WARNING ];
+	protected function get_threshold(): int {
+		return $this->threshold ?? self::SEVERITIES[ \defined( 'WP_DEBUG' ) && WP_DEBUG ? PsrLogLevel::DEBUG : PsrLogLevel::WARNING ];
 	}
 
 	/**

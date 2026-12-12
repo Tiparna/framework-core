@@ -33,7 +33,9 @@ final class GuardedLogger extends AbstractLogger {
 	public function __construct(
 		protected PluginIdentity $identity,
 		protected PsrLoggerInterface $logger
-	) {}
+	) {
+		parent::__construct();
+	}
 
 	// endregion
 

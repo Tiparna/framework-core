@@ -22,11 +22,17 @@ final class ErrorLogLogger extends AbstractLogger {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   PluginIdentity $identity The identity of the plugin, whose slug starts every record.
+	 * @param   PluginIdentity $identity  The identity of the plugin, whose slug starts every record.
+	 * @param   string|null    $threshold Optional. The lowest level to log, which replaces the default of warning, or of every level under WP_DEBUG. Default is null.
+	 *
+	 * @throws  PsrInvalidArgumentException Thrown when the threshold is not a PSR-3 level.
 	 */
 	public function __construct(
-		protected PluginIdentity $identity
-	) {}
+		protected PluginIdentity $identity,
+		?string $threshold = null
+	) {
+		parent::__construct( $threshold );
+	}
 
 	// endregion
 
@@ -35,7 +41,7 @@ final class ErrorLogLogger extends AbstractLogger {
 	/**
 	 * Writes a record to the PHP error log and fires Query Monitor's action for its level.
 	 *
-	 * Records below warning are dropped unless WP_DEBUG is on.
+	 * Records below the threshold are dropped, and without one, records below warning are dropped unless WP_DEBUG is on.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -51,7 +57,7 @@ final class ErrorLogLogger extends AbstractLogger {
 	#[\Override]
 	public function log( mixed $level, string|\Stringable $message, array $context = array() ): void {
 		$severity = self::get_severity( $level );
-		if ( $severity < self::get_default_threshold() ) {
+		if ( $severity < $this->get_threshold() ) {
 			return;
 		}
 
