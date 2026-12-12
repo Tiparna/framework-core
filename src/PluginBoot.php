@@ -2,7 +2,7 @@
 
 namespace DeepWebSolutions\Framework\Core;
 
-use DeepWebSolutions\Framework\Bootstrap\Requirements;
+use DeepWebSolutions\Framework\Bootstrap\AdminNotice;
 use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 
@@ -90,7 +90,7 @@ final class PluginBoot {
 			add_action(
 				'all_admin_notices',
 				static function () use ( $plugin_file ): void {
-					Requirements::print_admin_notice(
+					AdminNotice::print(
 						\sprintf(
 							/* translators: %s: The plugin's name. */
 							esc_html__( '%s could not finish starting, so its features may be unavailable. The error has been logged.', 'wp-framework' ),

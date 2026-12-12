@@ -2,7 +2,7 @@
 
 namespace DeepWebSolutions\Framework\Core\Migration;
 
-use DeepWebSolutions\Framework\Bootstrap\Requirements;
+use DeepWebSolutions\Framework\Bootstrap\AdminNotice;
 use DeepWebSolutions\Framework\Core\PluginIdentity;
 use DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
 
@@ -73,7 +73,7 @@ final class MigrationNotice {
 		$name    = get_plugin_data( $this->identity->file, false )['Name'];
 		$run_now = esc_url( wp_nonce_url( admin_url( "admin-post.php?action={$this->scheduled_hook->hook}_now" ), "{$this->scheduled_hook->hook}_now" ) );
 		if ( ! \is_null( $status['error'] ) ) {
-			Requirements::print_admin_notice(
+			AdminNotice::print(
 				$status['batched']
 					? \sprintf(
 						/* translators: 1: The plugin's name. 2: The error message. 3: The URL that runs the update now. */
@@ -93,7 +93,7 @@ final class MigrationNotice {
 		}
 
 		if ( $status['batched'] ) {
-			Requirements::print_admin_notice(
+			AdminNotice::print(
 				\sprintf(
 					/* translators: 1: The plugin's name. 2: The URL that runs the update now. */
 					__( '%1$s is updating its data in the background. <a href="%2$s">Run the update now</a>.', 'wp-framework' ),
