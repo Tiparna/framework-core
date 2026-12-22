@@ -77,14 +77,14 @@ final class MigrationNotice {
 				$status['batched']
 					? \sprintf(
 						/* translators: 1: The plugin's name. 2: The error message. 3: The URL that runs the update now. */
-						__( '%1$s could not update its data, so features that need the update stay off. Error: %2$s <a href="%3$s">Run the update now</a>.', 'wp-framework' ),
+						__( '%1$s could not update its data, so features that need the update stay off. Error: %2$s <a href="%3$s">Run the update now</a>.', 'tiparna-framework' ),
 						esc_html( $name ),
 						esc_html( $status['error'] ),
 						$run_now
 					)
 					: \sprintf(
 						/* translators: 1: The plugin's name. 2: The error message. */
-						esc_html__( '%1$s could not update its data, so features that need the update stay off. Error: %2$s', 'wp-framework' ),
+						esc_html__( '%1$s could not update its data, so features that need the update stay off. Error: %2$s', 'tiparna-framework' ),
 						esc_html( $name ),
 						esc_html( $status['error'] )
 					)
@@ -96,7 +96,7 @@ final class MigrationNotice {
 			AdminNotice::print(
 				\sprintf(
 					/* translators: 1: The plugin's name. 2: The URL that runs the update now. */
-					__( '%1$s is updating its data in the background. <a href="%2$s">Run the update now</a>.', 'wp-framework' ),
+					__( '%1$s is updating its data in the background. <a href="%2$s">Run the update now</a>.', 'tiparna-framework' ),
 					esc_html( $name ),
 					$run_now
 				),

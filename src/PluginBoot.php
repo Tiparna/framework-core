@@ -93,7 +93,7 @@ final class PluginBoot {
 					AdminNotice::print(
 						\sprintf(
 							/* translators: %s: The plugin's name. */
-							esc_html__( '%s could not finish starting, so its features may be unavailable. The error has been logged.', 'wp-framework' ),
+							esc_html__( '%s could not finish starting, so its features may be unavailable. The error has been logged.', 'tiparna-framework' ),
 							esc_html( get_plugin_data( $plugin_file, false )['Name'] )
 						)
 					);
