@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Scheduling\Backends;
+namespace Tiparna\Framework\Core\Scheduling\Backends;
 
-use DeepWebSolutions\Framework\Core\Scheduling\Recurrence;
-use DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
+use Tiparna\Framework\Core\Scheduling\Recurrence;
+use Tiparna\Framework\Core\Scheduling\ScheduledHook;
 
 \defined( 'ABSPATH' ) || exit;
 

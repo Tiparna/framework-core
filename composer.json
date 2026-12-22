@@ -1,22 +1,22 @@
 {
-	"name": "ahegyes/wp-framework-core",
+	"name": "tiparna/framework-core",
 	"description": "The plugin kernel. A plugin is composed of small components that load only where they apply, on WordPress's own APIs, with the infrastructure WordPress leaves every plugin to rebuild.",
 	"type": "library",
 	"license": "GPL-3.0-or-later",
-	"homepage": "https://github.com/ahegyes/wordpress-framework",
+	"homepage": "https://github.com/tiparna/framework",
 	"require": {
 		"php": ">=8.5",
 		"ext-filter": "*",
-		"ahegyes/wp-framework-bootstrap": "^2.0",
-		"ahegyes/wp-framework-shared": "^2.0",
 		"psr/clock": "^1",
 		"psr/container": "^2.0.2",
 		"psr/log": "^3.0.2",
-		"psr/simple-cache": "^3"
+		"psr/simple-cache": "^3",
+		"tiparna/framework-bootstrap": "^2.0",
+		"tiparna/framework-shared": "^2.0"
 	},
 	"autoload": {
 		"psr-4": {
-			"DeepWebSolutions\\Framework\\Core\\": "src/"
+			"Tiparna\\Framework\\Core\\": "src/"
 		}
 	},
 	"extra": {

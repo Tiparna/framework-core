@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Migration;
+namespace Tiparna\Framework\Core\Migration;
 
-use DeepWebSolutions\Framework\Bootstrap\AdminNotice;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
+use Tiparna\Framework\Bootstrap\AdminNotice;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Scheduling\ScheduledHook;
 
 \defined( 'ABSPATH' ) || exit;
 

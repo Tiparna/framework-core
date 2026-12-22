@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Asset;
+namespace Tiparna\Framework\Core\Asset;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\PluginIdentity;
 
 \defined( 'ABSPATH' ) || exit;
 

@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\AdminNotice;
+namespace Tiparna\Framework\Core\AdminNotice;
 
 \defined( 'ABSPATH' ) || exit;
 

@@ -1,20 +1,20 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Migration;
+namespace Tiparna\Framework\Core\Migration;
 
-use DeepWebSolutions\Framework\Core\Clock\SystemClock;
-use DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
-use DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
-use DeepWebSolutions\Framework\Core\Storage\Lock;
-use DeepWebSolutions\Framework\Core\Storage\LockClaim;
-use DeepWebSolutions\Framework\Core\Storage\OptionRows;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
 use Psr\Clock\ClockInterface as PsrClockInterface;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Tiparna\Framework\Core\Clock\SystemClock;
+use Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\Framework\Core\Logging\GuardedLogger;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Scheduling\ScheduledHook;
+use Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use Tiparna\Framework\Core\Storage\Lock;
+use Tiparna\Framework\Core\Storage\LockClaim;
+use Tiparna\Framework\Core\Storage\OptionRows;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Exception\RuntimeException;
 
 \defined( 'ABSPATH' ) || exit;
 

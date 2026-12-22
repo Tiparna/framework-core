@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Uninstallation;
+namespace Tiparna\Framework\Core\Uninstallation;
 
-use DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
+use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Core\Logging\GuardedLogger;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Shared\Exception\RuntimeException;
 
 \defined( 'ABSPATH' ) || exit;
 

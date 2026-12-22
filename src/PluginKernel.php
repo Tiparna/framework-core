@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core;
+namespace Tiparna\Framework\Core;
 
-use DeepWebSolutions\Framework\Shared\Exception\LogicException;
 use Psr\Container\ContainerInterface as PsrContainerInterface;
+use Tiparna\Framework\Shared\Exception\LogicException;
 
 \defined( 'ABSPATH' ) || exit;
 

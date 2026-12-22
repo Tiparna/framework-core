@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\AdminNotice;
+namespace Tiparna\Framework\Core\AdminNotice;
 
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\Serialization\ArrayableInterface;
-use DeepWebSolutions\Framework\Shared\ValueObject\AbstractValueObject;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Serialization\ArrayableInterface;
+use Tiparna\Framework\Shared\ValueObject\AbstractValueObject;
 
 \defined( 'ABSPATH' ) || exit;
 

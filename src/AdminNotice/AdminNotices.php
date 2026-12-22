@@ -1,13 +1,13 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\AdminNotice;
+namespace Tiparna\Framework\Core\AdminNotice;
 
-use DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\Exception\LogicException;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\Framework\Core\Logging\GuardedLogger;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Exception\LogicException;
 
 \defined( 'ABSPATH' ) || exit;
 

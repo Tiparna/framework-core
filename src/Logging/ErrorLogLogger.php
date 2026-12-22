@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Logging;
+namespace Tiparna\Framework\Core\Logging;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
 use Psr\Log\InvalidArgumentException as PsrInvalidArgumentException;
+use Tiparna\Framework\Core\PluginIdentity;
 
 \defined( 'ABSPATH' ) || exit;
 

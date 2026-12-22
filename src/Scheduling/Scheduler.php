@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Scheduling;
+namespace Tiparna\Framework\Core\Scheduling;
 
-use DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
-use DeepWebSolutions\Framework\Core\Scheduling\Backends\BackendInterface;
-use DeepWebSolutions\Framework\Core\Scheduling\Backends\BackendState;
-use DeepWebSolutions\Framework\Core\Scheduling\Backends\WpCronBackend;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
+use Tiparna\Framework\Core\Scheduling\Backends\BackendInterface;
+use Tiparna\Framework\Core\Scheduling\Backends\BackendState;
+use Tiparna\Framework\Core\Scheduling\Backends\WpCronBackend;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 

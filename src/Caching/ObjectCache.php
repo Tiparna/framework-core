@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Core\Caching;
+namespace Tiparna\Framework\Core\Caching;
 
-use DeepWebSolutions\Framework\Core\Caching\Exceptions\InvalidCacheKeyException;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface as PsrCacheInterface;
+use Tiparna\Framework\Core\Caching\Exceptions\InvalidCacheKeyException;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 
