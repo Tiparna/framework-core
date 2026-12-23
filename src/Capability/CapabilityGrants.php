@@ -100,7 +100,8 @@ final class CapabilityGrants implements ComponentInterface {
 		$roles       = wp_roles();
 		$present     = \array_keys( \array_intersect_key( $this->grants, $roles->roles ) );
 		$fingerprint = \md5( (string) wp_json_encode( array( $this->grants, $present ) ) );
-		if ( $this->get_row()['fingerprint'] === $fingerprint ) {
+		$cached      = $this->get_row();
+		if ( $cached['fingerprint'] === $fingerprint ) {
 			return;
 		}
 
@@ -114,8 +115,14 @@ final class CapabilityGrants implements ComponentInterface {
 		}
 
 		// Another request can write its stale copy of the autoloaded options back to a persistent object cache, and every later request would then come here again.
-		OptionRows::forget( $this->ledger_option );
-		OptionRows::forget( $roles->role_key );
+		if ( $row !== $cached ) {
+			OptionRows::forget( $this->ledger_option );
+		}
+
+		if ( $roles->use_db && get_option( $roles->role_key, null ) !== $stored ) {
+			OptionRows::forget( $roles->role_key );
+		}
+
 		if ( $row['fingerprint'] === $fingerprint ) {
 			return;
 		}
