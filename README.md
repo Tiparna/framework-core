@@ -190,7 +190,7 @@ The footprint, a constant of the composition root, names the plugin's data by ki
 
 ```php
 	public const array FOOTPRINT = array(
-		'option_prefixes'           => array( self::PREFIX . '_' ),
+		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
 		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
 		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
 		'network_options'           => array( 'acme_pc_network_notices' ),
