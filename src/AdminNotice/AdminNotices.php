@@ -62,10 +62,8 @@ final class AdminNotices implements ComponentInterface {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   PluginIdentity     $identity The plugin's identity, whose prefix has no network or hidden segment.
+	 * @param   PluginIdentity     $identity The plugin's identity.
 	 * @param   PsrLoggerInterface $logger   The logger that records failures to read, write or filter notices.
-	 *
-	 * @throws  InvalidArgumentException Thrown when the prefix has a network or hidden segment.
 	 */
 	public function __construct(
 		protected PluginIdentity $identity,

@@ -22,16 +22,6 @@ final class NoticeStore {
 	// region FIELDS AND CONSTANTS
 
 	/**
-	 * The segments a prefix may not contain, because the storage keys put them after a prefix, so such a prefix could name another plugin's keys.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @var     list<string>
-	 */
-	protected const array RESERVED_SEGMENTS = array( 'network', 'hidden' );
-
-	/**
 	 * The rows of the request notices, by id.
 	 *
 	 * @since   2.0.0
@@ -51,17 +41,11 @@ final class NoticeStore {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   PluginIdentity $identity The plugin's identity, whose prefix has no network or hidden segment.
-	 *
-	 * @throws  InvalidArgumentException Thrown when the prefix has a network or hidden segment.
+	 * @param   PluginIdentity $identity The plugin's identity.
 	 */
 	public function __construct(
 		protected PluginIdentity $identity
-	) {
-		if ( array() !== \array_intersect( \explode( '_', $identity->prefix ), self::RESERVED_SEGMENTS ) ) {
-			throw new InvalidArgumentException( "Notices prefix '$identity->prefix' has a 'network' or 'hidden' segment." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
-		}
-	}
+	) {}
 
 	// endregion
 
