@@ -21,7 +21,7 @@ use Tiparna\Framework\Shared\Exception\RuntimeException;
 /**
  * Brings a plugin's stored data to the revision its code expects, running the pending migration steps in order under a database lock.
  *
- * Plain steps run on wp_loaded of any request, while batched steps run only from the runner's own scheduled hook, in a request where the boot/succeeded action under its identity's hook root has fired, as PluginBoot fires it after a successful composition, so no visitor waits for bulk work. A plugin runs one runner, since the plugin's slug names the scheduled hook.
+ * Plain steps run on wp_loaded of any request. Batched steps run only from the runner's own scheduled hook, so no visitor waits for bulk work, and only once the plugin's boot/succeeded action has fired. A plugin runs one runner, since the plugin's slug names the scheduled hook.
  *
  * @since   2.0.0
  * @version 2.0.0

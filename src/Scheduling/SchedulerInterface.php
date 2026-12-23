@@ -9,7 +9,7 @@ use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 /**
  * Runs a plugin's hooks in the background, on Action Scheduler when it is available and on WP-Cron otherwise.
  *
- * Deduplication is best effort on both schedulers, so a hook's callbacks tolerate a duplicate or a missing invocation.
+ * Deduplication is best effort on both schedulers, so a hook's callbacks tolerate a duplicate or a missing invocation. Before scheduling is ready, which takes init and Action Scheduler's initialization, or on a switched site, every write returns an error with a developer notice.
  *
  * @since   2.0.0
  * @version 2.0.0

@@ -40,7 +40,7 @@ final class MigrationNotice {
 	// region METHODS
 
 	/**
-	 * Hooks the notice into every admin screen and the run-now handler into its admin-post action.
+	 * Registers the hooks that print the notice on every admin screen and handle its Run the update now link.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -122,7 +122,7 @@ final class MigrationNotice {
 		}
 
 		/**
-		 * Fires the data migration runner's scheduled hook from its Run now link.
+		 * Fires the data migration runner's scheduled hook from its notice's Run the update now link.
 		 *
 		 * @since   2.0.0
 		 * @version 2.0.0
