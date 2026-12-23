@@ -25,8 +25,6 @@ use Tiparna\Framework\Shared\Exception\RuntimeException;
  *
  * @since   2.0.0
  * @version 2.0.0
- *
- * @phpstan-type ErrorRow array{v: 1, revision: int<0, max>|null, message: string, since: int, at: int}
  */
 final class MigrationRunner implements ComponentInterface {
 	// region FIELDS AND CONSTANTS
@@ -492,33 +490,22 @@ final class MigrationRunner implements ComponentInterface {
 	}
 
 	/**
-	 * Returns the error row, or null when it is missing or is not a valid version 1 row.
+	 * Returns the stored error's message and the time the failure began, or null when no valid version 1 row is stored.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @return  ErrorRow|null
+	 * @return  array{message: string, since: int}|null
 	 */
 	protected function get_error(): ?array {
 		$row = get_option( "{$this->option}_error", null );
-		if ( ! \is_array( $row ) || 1 !== ( $row['v'] ?? null ) || ! \array_key_exists( 'revision', $row ) ) {
-			return null;
-		}
-
-		$revision = $row['revision'];
-		$message  = $row['message'] ?? null;
-		$since    = $row['since'] ?? null;
-		$at       = $row['at'] ?? null;
-		if ( ! ( \is_null( $revision ) || ( \is_int( $revision ) && 0 <= $revision ) ) || ! \is_string( $message ) || ! \is_int( $since ) || ! \is_int( $at ) ) {
+		if ( ! \is_array( $row ) || 1 !== ( $row['v'] ?? null ) || ! \is_string( $row['message'] ?? null ) || ! \is_int( $row['since'] ?? null ) ) {
 			return null;
 		}
 
 		return array(
-			'v'        => 1,
-			'revision' => $revision,
-			'message'  => $message,
-			'since'    => $since,
-			'at'       => $at,
+			'message' => $row['message'],
+			'since'   => $row['since'],
 		);
 	}
 

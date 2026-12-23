@@ -143,7 +143,7 @@ final class CacheEntries {
 	 */
 	public static function unwrap( mixed $entry, string $generation ): ?array {
 		// Other code storing under the entry's name, or a filter, can return something that is not an entry.
-		if ( ! \is_array( $entry ) || 2 !== \count( $entry ) || ! \array_key_exists( 'value', $entry ) || ( $entry['generation'] ?? null ) !== $generation ) {
+		if ( ! \is_array( $entry ) || ! \array_key_exists( 'value', $entry ) || ( $entry['generation'] ?? null ) !== $generation ) {
 			return null;
 		}
 
