@@ -67,13 +67,22 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
 
-Its `functions.php` defines the accessor, an `@api` function that returns the composition root while the root's members stay internal, and boots the plugin from a static closure on `plugins_loaded` at priority 15, after WooCommerce and Action Scheduler have loaded:
+Its `functions.php` defines the accessor, an `@api` function that returns the composition root while the root's members stay internal, boots the plugin from a static closure on `plugins_loaded` at priority 15, after WooCommerce and Action Scheduler have loaded, and unschedules the plugin's jobs on deactivation:
 
 ```php
 add_action(
 	'plugins_loaded',
 	static function (): void {
 		acme_pc_plugin()->boot();
+	},
+	15
+);
+register_deactivation_hook(
+	ACME_PC_FILE,
+	static function (): void {
+		acme_pc_plugin()->deactivate();
+	}
+);
 
 // ...
 
@@ -117,7 +126,7 @@ final class Plugin {
 	public function __construct() {
 		$this->identity  = new PluginIdentity( ACME_PC_FILE, self::SLUG, self::PREFIX );
 		$this->logger    = new ErrorLogLogger( $this->identity );
-		$this->scheduler = new Scheduler( $this->identity );
+		$this->scheduler = new Scheduler( $this->identity, $this->logger );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
 
@@ -125,6 +134,12 @@ final class Plugin {
 
 	public function boot(): void {
 		$this->boundary->run( $this->compose( ... ) );
+	}
+
+	// ...
+
+	public function deactivate(): void {
+		$this->scheduler->unschedule_footprint( self::FOOTPRINT );
 	}
 
 	// ...
@@ -172,7 +187,7 @@ final class Greeting implements ComponentInterface {
 
 `Assets`, built as `new Assets( $identity )` and defined once in the container, registers the plugin's wp-scripts builds with the dependencies and version each file's `.asset.php` gives, a `style-{entry}.css` chunk reading its entry's. `register_script()` loads a script's translations, under the plugin's slug, from its `languages/` directory when its build lists `wp-i18n`, and `register_style()` gives a stylesheet the right-to-left variant wp-scripts writes beside it. Only wp-scripts builds are supported. As a best effort, a file without an `.asset.php` registers with its modification time as its version and no dependencies, so a script gets no translations, and a stylesheet without a `-rtl.css` keeps its own file on right-to-left sites.
 
-The plugin's `uninstall.php` hands its footprint, a constant of its composition root, to `Uninstaller::run()`, which unschedules the plugin's jobs on every site, deletes the rest of the footprint on each site that consents and, once any site consented, empties the object cache, as a WordPress core update does. The footprint names the plugin's data by kind; `Uninstaller`'s `Footprint` type lists the kinds. A site consents through an option that holds `yes` or a constant defined as `true`. The file loads the engine as the main file does, builds the plugin's identity from the root's constants, and on a site below the floors or with an incomplete build it keeps the data:
+The footprint, a constant of the composition root, names the plugin's data by kind; `Uninstaller`'s `Footprint` type lists the kinds. On deactivation `Scheduler::unschedule_footprint()` unschedules the jobs it names on the current site and logs each one it cannot. The plugin's `uninstall.php` hands it to `Uninstaller::run()`, which unschedules the plugin's jobs on every site, deletes the rest of the footprint on each site that consents and, once any site consented, empties the object cache, as a WordPress core update does. A site consents through an option that holds `yes` or a constant defined as `true`. The file loads the engine as the main file does, builds the plugin's identity from the root's constants, and on a site below the floors or with an incomplete build it keeps the data:
 
 ```php
 	public const array FOOTPRINT = array(

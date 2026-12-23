@@ -2,7 +2,9 @@
 
 namespace Tiparna\Framework\Core\Scheduling;
 
+use Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\Framework\Core\Logging\GuardedLogger;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
 use Tiparna\Framework\Core\Scheduling\Backends\BackendInterface;
@@ -55,6 +57,16 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 */
 	protected int $blog_id;
 
+	/**
+	 * The logger that records the jobs left scheduled on deactivation.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @var     PsrLoggerInterface
+	 */
+	protected PsrLoggerInterface $logger;
+
 	// endregion
 
 	// region MAGIC METHODS
@@ -65,12 +77,14 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   PluginIdentity $identity The plugin's identity, whose prefix names its Action Scheduler group and prefixes its WP-Cron schedules.
+	 * @param   PluginIdentity     $identity The plugin's identity, whose prefix names its Action Scheduler group and prefixes its WP-Cron schedules.
+	 * @param   PsrLoggerInterface $logger   The logger that records the jobs left scheduled on deactivation.
 	 */
-	public function __construct( PluginIdentity $identity ) {
+	public function __construct( PluginIdentity $identity, PsrLoggerInterface $logger ) {
 		$this->wp_cron  = new WpCronBackend( $identity->prefix );
 		$this->backends = array( new ActionSchedulerBackend( $identity->prefix ), $this->wp_cron );
 		$this->blog_id  = get_current_blog_id();
+		$this->logger   = new GuardedLogger( $identity, $logger );
 	}
 
 	// endregion
@@ -236,6 +250,42 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 			return true;
 		} catch ( \Throwable $exception ) {
 			return self::get_failure( $exception );
+		}
+	}
+
+	// endregion
+
+	// region METHODS
+
+	/**
+	 * Unschedules every hook the footprint names under cron_hooks and as_hooks, and logs a warning for each one that stays scheduled.
+	 *
+	 * A plugin calls it on deactivation, because a job left behind would fire a hook that no code handles.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @phpstan-param array{cron_hooks?: list<non-empty-string>, as_hooks?: list<non-empty-string>, ...} $footprint
+	 *
+	 * @param   array<string, mixed> $footprint The plugin's stored data by kind, as its uninstall hands it to the engine.
+	 *
+	 * @throws  InvalidArgumentException Thrown when a hook name is invalid.
+	 *
+	 * @return  void
+	 */
+	public function unschedule_footprint( array $footprint ): void {
+		foreach ( array( ...( $footprint['cron_hooks'] ?? array() ), ...( $footprint['as_hooks'] ?? array() ) ) as $hook ) {
+			$unscheduled = $this->unschedule_hook( $hook );
+			if ( true !== $unscheduled ) {
+				$this->logger->warning(
+					'Could not unschedule {hook} on deactivation: {error}',
+					array(
+						'hook'      => $hook,
+						'error'     => $unscheduled->get_error_message(),
+						'exception' => $unscheduled->get_error_data(),
+					)
+				);
+			}
 		}
 	}
 
