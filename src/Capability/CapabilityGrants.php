@@ -100,22 +100,21 @@ final class CapabilityGrants implements ComponentInterface {
 		$roles       = wp_roles();
 		$present     = \array_keys( \array_intersect_key( $this->grants, $roles->roles ) );
 		$fingerprint = \md5( (string) wp_json_encode( array( $this->grants, $present ) ) );
-		$cached      = $this->get_row();
-		if ( $cached['fingerprint'] === $fingerprint ) {
+		if ( $this->get_row()['fingerprint'] === $fingerprint ) {
 			return;
 		}
 
 		// The request loaded both autoloaded rows once, at its start, and the run writes each back whole, so it reads them as stored. The roles come first, because a run records its pending grants before it makes them.
 		try {
-			$stored = $roles->use_db ? OptionRows::get( $roles->role_key )?->value : null;
-			$row    = $this->parse_row( OptionRows::get( $this->ledger_option )?->value );
+			$stored        = $roles->use_db ? OptionRows::get( $roles->role_key )?->value : null;
+			$stored_ledger = OptionRows::get( $this->ledger_option )?->value;
 		} catch ( RuntimeException $exception ) {
 			$this->logger->warning( 'The roles or ledger row could not be read, so the next request makes the capability changes.', array( 'exception' => $exception ) );
 			return;
 		}
 
 		// Another request can write its stale copy of the autoloaded options back to a persistent object cache, and every later request would then come here again.
-		if ( $row !== $cached ) {
+		if ( get_option( $this->ledger_option, null ) !== $stored_ledger ) {
 			OptionRows::forget( $this->ledger_option );
 		}
 
@@ -123,6 +122,7 @@ final class CapabilityGrants implements ComponentInterface {
 			OptionRows::forget( $roles->role_key );
 		}
 
+		$row = $this->parse_row( $stored_ledger );
 		if ( $row['fingerprint'] === $fingerprint ) {
 			return;
 		}
