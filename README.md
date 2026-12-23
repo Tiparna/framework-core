@@ -99,7 +99,7 @@ function acme_pc_plugin(): Plugin {
 One composition root builds the plugin. It builds one `PluginIdentity` from the entry file, the slug and the prefix, and hands it to every framework class it builds, in place of those strings: the slug, with underscores for its dashes, roots the plugin's hook names and names its REST namespace, and the prefix starts every option, transient and meta name the framework stores for the plugin. The container defines the identity, so a component that builds a settings page or form takes it by constructor. `PluginBoot` runs its composition and, when it throws, logs the failure and tells administrators instead of breaking the site, rethrowing only in local and development environments. The composition registers the migration runner, over the steps that the plugin's final `Migrations` class returns as first-class callables to its protected statics, then boots the kernel, which builds each top-level component through the container, the scheduler first, and registers its hooks:
 
 ```php
-use Acme\PersonaCore\Scoped\DI\ContainerBuilder;
+use Acme\PersonaCore\Scoped\DI\Container;
 use Acme\PersonaCore\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
@@ -148,7 +148,7 @@ final class Plugin {
 		$this->migrations = new MigrationRunner( $this->identity, Migrations::get_steps(), $this->logger, $this->scheduler );
 		$this->migrations->register_hooks();
 
-		$this->kernel = new PluginKernel( new ContainerBuilder()->addDefinitions( $this->get_definitions( $this->identity, $this->logger, $this->scheduler ) )->build() );
+		$this->kernel = new PluginKernel( new Container( $this->get_definitions() ) );
 		$this->kernel->boot( self::COMPONENTS );
 
 		return true;
@@ -156,13 +156,12 @@ final class Plugin {
 
 	// ...
 
-	protected function get_definitions( PluginIdentity $identity, PsrLoggerInterface $logger, Scheduler $scheduler ): array {
+	protected function get_definitions(): array {
 		return array(
-			PluginIdentity::class     => static fn (): PluginIdentity => $identity,
-			PsrLoggerInterface::class => static fn (): PsrLoggerInterface => $logger,
-			Scheduler::class          => static fn (): Scheduler => $scheduler,
-			SchedulerInterface::class => static fn (): Scheduler => $scheduler,
-			AdminNotices::class       => static fn (): AdminNotices => new AdminNotices( $identity, $logger ),
+			PluginIdentity::class     => $this->identity,
+			PsrLoggerInterface::class => $this->logger,
+			Scheduler::class          => $this->scheduler,
+			SchedulerInterface::class => $this->scheduler,
 		);
 	}
 
@@ -185,7 +184,7 @@ final class Greeting implements ComponentInterface {
 }
 ```
 
-`Assets`, built as `new Assets( $identity )` and defined once in the container, registers the plugin's wp-scripts builds with the dependencies and version each file's `.asset.php` gives, a `style-{entry}.css` chunk reading its entry's. `register_script()` loads a script's translations, under the plugin's slug, from its `languages/` directory when its build lists `wp-i18n`, and `register_style()` gives a stylesheet the right-to-left variant wp-scripts writes beside it. Only wp-scripts builds are supported. As a best effort, a file without an `.asset.php` registers with its modification time as its version and no dependencies, so a script gets no translations, and a stylesheet without a `-rtl.css` keeps its own file on right-to-left sites.
+`Assets`, which the container builds from the identity, registers the plugin's wp-scripts builds with the dependencies and version each file's `.asset.php` gives, a `style-{entry}.css` chunk reading its entry's. `register_script()` loads a script's translations, under the plugin's slug, from its `languages/` directory when its build lists `wp-i18n`, and `register_style()` gives a stylesheet the right-to-left variant wp-scripts writes beside it. Only wp-scripts builds are supported. As a best effort, a file without an `.asset.php` registers with its modification time as its version and no dependencies, so a script gets no translations, and a stylesheet without a `-rtl.css` keeps its own file on right-to-left sites.
 
 The footprint, a constant of the composition root, names the plugin's data by kind; `Uninstaller`'s `Footprint` type lists the kinds. On deactivation `Scheduler::unschedule_footprint()` unschedules the jobs it names on the current site and logs each one it cannot. The plugin's `uninstall.php` hands it to `Uninstaller::run()`, which unschedules the plugin's jobs on every site, deletes the rest of the footprint on each site that consents and, once any site consented, empties the object cache, as a WordPress core update does. A site consents through an option that holds `yes` or a constant defined as `true`. The file loads the engine as the main file does, builds the plugin's identity from the root's constants, and on a site below the floors or with an incomplete build it keeps the data:
 
