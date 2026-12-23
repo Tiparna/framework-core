@@ -307,6 +307,7 @@ final class MigrationRunner implements ComponentInterface {
 				if ( $spent || ( $step instanceof BatchedMigrationStepInterface && ! doing_action( $this->scheduled_hook->hook ) ) ) {
 					$this->release_lock(); // The lock goes first, so that the continuation can take it.
 					$this->schedule_continuation();
+
 					return;
 				}
 

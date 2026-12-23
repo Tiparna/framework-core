@@ -186,6 +186,7 @@ final class NoticeStore {
 
 		unset( $notices[ $id ] );
 		$this->write( $scope, $owner, $notices );
+
 		return true;
 	}
 

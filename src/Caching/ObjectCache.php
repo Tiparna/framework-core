@@ -236,6 +236,7 @@ final class ObjectCache implements PsrCacheInterface {
 	protected function read( string $key ): ?array {
 		$name = \md5( CacheEntries::check_key( $key ) );
 		$salt = $this->get_salt();
+
 		return \is_null( $salt ) ? null : CacheEntries::unwrap( wp_cache_get( $name, $this->group ), $salt );
 	}
 
@@ -287,6 +288,7 @@ final class ObjectCache implements PsrCacheInterface {
 
 		$entries = wp_cache_get_multiple( $names, $this->group );
 		$deleted = wp_cache_delete_multiple( $names, $this->group );
+
 		return \array_all( $names, static fn ( string $name ): bool => true === ( $deleted[ $name ] ?? false ) || false === ( $entries[ $name ] ?? false ) );
 	}
 
