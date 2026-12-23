@@ -166,6 +166,29 @@ final class OptionRows {
 	}
 
 	/**
+	 * Clears the option's cache entries, and drops the cached lists that name it, so that get_option() reads the row as it now is.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @internal
+	 *
+	 * @param   string $name The option name.
+	 *
+	 * @return  void
+	 */
+	public static function forget( string $name ): void {
+		wp_cache_delete( $name, 'options' );
+		foreach ( array( 'notoptions', 'alloptions' ) as $list ) {
+			// Writing a cached list back could restore another request's stale entries, so a list that names the option is dropped.
+			$names = wp_cache_get( $list, 'options' );
+			if ( \is_array( $names ) && \array_key_exists( $name, $names ) ) {
+				wp_cache_delete( $list, 'options' );
+			}
+		}
+	}
+
+	/**
 	 * Throws when the options API or the option_name column would not keep the name exactly as given.
 	 *
 	 * @since   2.0.0
@@ -249,27 +272,6 @@ final class OptionRows {
 		}
 
 		return \is_int( $changed ) ? $changed : 0;
-	}
-
-	/**
-	 * Clears the option's cache entries, and drops the cached lists that name it, so that get_option() reads the row as it now is.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   string $name The option name.
-	 *
-	 * @return  void
-	 */
-	protected static function forget( string $name ): void {
-		wp_cache_delete( $name, 'options' );
-		foreach ( array( 'notoptions', 'alloptions' ) as $list ) {
-			// Writing a cached list back could restore another request's stale entries, so a list that names the option is dropped.
-			$names = wp_cache_get( $list, 'options' );
-			if ( \is_array( $names ) && \array_key_exists( $name, $names ) ) {
-				wp_cache_delete( $list, 'options' );
-			}
-		}
 	}
 
 	// endregion

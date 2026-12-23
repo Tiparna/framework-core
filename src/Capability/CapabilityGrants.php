@@ -113,6 +113,9 @@ final class CapabilityGrants implements ComponentInterface {
 			return;
 		}
 
+		// Another request can write its stale copy of the autoloaded options back to a persistent object cache, and every later request would then come here again.
+		OptionRows::forget( $this->ledger_option );
+		OptionRows::forget( $roles->role_key );
 		if ( $row['fingerprint'] === $fingerprint ) {
 			return;
 		}

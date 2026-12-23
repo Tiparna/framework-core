@@ -221,7 +221,7 @@ final class MigrationRunner implements ComponentInterface {
 				return;
 			}
 
-			// Outside the hook a pending batched step only schedules the hook and takes no lock, and a stale cached revision at worst leaves plain steps to the hook, which runs them too.
+			// Outside the hook a pending batched step only schedules the hook and takes no lock, and where the cached revision is stale, the hook's run clears it and runs whichever steps are pending.
 			if ( ! doing_action( $this->scheduled_hook->hook ) ) {
 				$this->schedule_continuation();
 				return;
@@ -256,6 +256,10 @@ final class MigrationRunner implements ComponentInterface {
 			}
 
 			$revision = $stored;
+			if ( $revision !== $cached ) { // Another request can write its stale copy of the autoloaded options back to a persistent object cache, and every later request would then come here again.
+				OptionRows::forget( $this->option );
+			}
+
 			if ( $revision > $target ) {
 				$this->checkpoint( $target ); // A re-upgrade then re-runs the newer, convergent steps over the rollback-era data.
 				$this->logger->warning(
