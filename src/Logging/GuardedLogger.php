@@ -61,10 +61,10 @@ final class GuardedLogger extends AbstractLogger {
 
 		try {
 			$this->logger->log( $level, $message, $context );
-		} catch ( \Throwable $failure ) {
+		} catch ( \Throwable $exception ) {
 			// The raw message with its context as JSON keeps the values that no placeholder names.
 			$encoded = wp_json_encode( \array_diff_key( $context, array( 'exception' => true ) ) );
-			\error_log( $this->format_record( $this->identity, $level, "$message $encoded", $context ) . "\nThe logger failed: $failure" ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The wrapped logger failed.
+			\error_log( $this->format_record( $this->identity, $level, "$message $encoded", $context ) . "\nThe logger failed: $exception" ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The wrapped logger failed.
 		}
 	}
 

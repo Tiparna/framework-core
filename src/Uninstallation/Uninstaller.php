@@ -71,10 +71,10 @@ final class Uninstaller {
 	 * @param   array<string, mixed> $args           The consent, the meta types by name and the cleanup.
 	 */
 	protected function __construct(
-		protected readonly PluginIdentity $identity,
-		protected readonly array $footprint,
-		protected readonly array $meta_footprint,
-		protected readonly array $args
+		protected PluginIdentity $identity,
+		protected array $footprint,
+		protected array $meta_footprint,
+		protected array $args
 	) {}
 
 	// endregion
@@ -178,8 +178,8 @@ final class Uninstaller {
 					if ( $uninstaller->run_cleanup( 'network' ) ) {
 						$uninstaller->delete_network_footprint();
 					}
-				} catch ( \Throwable $throwable ) {
-					$uninstaller->failures[] = "network: {$throwable->getMessage()}";
+				} catch ( \Throwable $exception ) {
+					$uninstaller->failures[] = "network: {$exception->getMessage()}";
 				}
 			}
 		}
@@ -217,8 +217,8 @@ final class Uninstaller {
 				$wpdb->flush();
 				try {
 					$result = wp_unschedule_hook( $hook, true );
-				} catch ( \Throwable $throwable ) {
-					$result = $throwable;
+				} catch ( \Throwable $exception ) {
+					$result = $exception;
 				}
 
 				$this->record_failure( "cron hook $hook", $result );
@@ -239,8 +239,8 @@ final class Uninstaller {
 					try {
 						as_unschedule_all_actions( ...$arguments ); // Action Scheduler's hybrid store, which it runs while it migrates its data, throws when it fails to cancel an action.
 						$result = null;
-					} catch ( \Throwable $throwable ) {
-						$result = $throwable;
+					} catch ( \Throwable $exception ) {
+						$result = $exception;
 					}
 
 					$this->record_failure( $subject, $result );
@@ -362,8 +362,8 @@ final class Uninstaller {
 				$wpdb->flush();
 				$this->record_failure( "option {$this->args['consent']['option']}", delete_option( $this->args['consent']['option'] ) );
 			}
-		} catch ( \Throwable $throwable ) {
-			$this->failures[] = 'site ' . get_current_blog_id() . ": {$throwable->getMessage()}";
+		} catch ( \Throwable $exception ) {
+			$this->failures[] = 'site ' . get_current_blog_id() . ": {$exception->getMessage()}";
 		}
 	}
 
@@ -457,8 +457,8 @@ final class Uninstaller {
 				)
 			);
 			$result = null;
-		} catch ( \Throwable $throwable ) {
-			$result = $throwable;
+		} catch ( \Throwable $exception ) {
+			$result = $exception;
 		}
 
 		return ! $this->record_failure( 'cleanup', $result );

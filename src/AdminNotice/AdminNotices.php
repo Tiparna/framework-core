@@ -441,7 +441,7 @@ final class AdminNotices implements ComponentInterface {
 		foreach ( $this->select( true ) as $notice ) {
 			$content = wp_kses_post( $this->get_message( $notice ) );
 
-			// Each link becomes an action labelled by its text, and wp_kses_post() has stripped any disallowed protocol from its address.
+			// Each link becomes an action labeled by its text, and wp_kses_post() has stripped any disallowed protocol from its address.
 			$actions   = array();
 			$url       = null;
 			$label     = '';
@@ -506,10 +506,10 @@ final class AdminNotices implements ComponentInterface {
 		$selected = array();
 		foreach ( self::ORDER as $scope ) {
 			$shows_here = match ( true ) {
-				$block_editor       => NoticeScope::Request !== $scope,
+				$block_editor      => NoticeScope::Request !== $scope,
 				is_network_admin() => NoticeScope::Site !== $scope,
 				is_user_admin()    => NoticeScope::Request === $scope || NoticeScope::User === $scope,
-				default             => is_blog_admin(),
+				default            => is_blog_admin(),
 			};
 			if ( ! $shows_here ) {
 				continue;

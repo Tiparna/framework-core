@@ -228,8 +228,6 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
-	 *
-	 * @throws  InvalidArgumentException Thrown when the hook name is invalid.
 	 */
 	#[\Override]
 	public function unschedule_hook( string $hook ): true|\WP_Error {
