@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Core\Scheduling\Backends;
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * The readiness of a scheduler in the current request.
+ * The readiness of Action Scheduler in the current request.
  *
  * @since   2.0.0
  * @version 2.0.0
@@ -14,7 +14,7 @@ namespace Tiparna\Framework\Core\Scheduling\Backends;
  */
 enum BackendState {
 	/**
-	 * The scheduler is not loaded.
+	 * Action Scheduler is not loaded.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -22,7 +22,7 @@ enum BackendState {
 	case Absent;
 
 	/**
-	 * The scheduler is loaded, but its store is not ready yet.
+	 * Action Scheduler is loaded, but its store is not ready yet.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -30,7 +30,7 @@ enum BackendState {
 	case Initializing;
 
 	/**
-	 * The scheduler is below the supported version, so it is read and cleared but takes no writes.
+	 * Action Scheduler is below the supported version, so it is read and cleared but takes no writes.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -38,7 +38,7 @@ enum BackendState {
 	case Unsupported;
 
 	/**
-	 * The scheduler takes reads, writes and clears.
+	 * Action Scheduler takes reads, writes and clears.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0

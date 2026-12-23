@@ -57,17 +57,6 @@ final class WpCronBackend implements BackendInterface {
 	 * @version 2.0.0
 	 */
 	#[\Override]
-	public function get_state(): BackendState {
-		return BackendState::Supported;
-	}
-
-	/**
-	 * {@inheritDoc}
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 */
-	#[\Override]
 	public function census( ScheduledHook $hook ): array {
 		$key       = \md5( \serialize( $hook->args ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WP-Cron keys its events by their serialized arguments.
 		$pending   = 0;

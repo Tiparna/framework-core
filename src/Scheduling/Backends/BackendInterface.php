@@ -19,16 +19,6 @@ use Tiparna\Framework\Core\Scheduling\ScheduledHook;
  */
 interface BackendInterface {
 	/**
-	 * Returns the scheduler's readiness in the current request.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @return  BackendState
-	 */
-	public function get_state(): BackendState;
-
-	/**
 	 * Returns how many invocations of the hook are pending and running, the interval of each pending recurring occurrence, and how many running occurrences recur.
 	 *
 	 * @since   2.0.0

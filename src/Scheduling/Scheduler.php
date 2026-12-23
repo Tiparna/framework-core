@@ -15,7 +15,7 @@ use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Writes to the first backend that supports writes, Action Scheduler before WP-Cron, and reads and clears every backend whose store is ready.
+ * Writes to Action Scheduler where its version is supported and otherwise to WP-Cron, and reads and clears both.
  *
  * Its hooks must be registered on every request, so that WP-Cron finds the schedules of the recurring events it runs.
  *
@@ -28,14 +28,14 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	// region FIELDS AND CONSTANTS
 
 	/**
-	 * The backends, in order of preference for writes.
+	 * The Action Scheduler backend, which takes every write while its version is supported.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @var     list<BackendInterface>
+	 * @var     ActionSchedulerBackend
 	 */
-	protected array $backends;
+	protected ActionSchedulerBackend $action_scheduler;
 
 	/**
 	 * The WP-Cron backend, which takes every write that Action Scheduler cannot.
@@ -81,10 +81,10 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 * @param   PsrLoggerInterface $logger   The logger that records the jobs left scheduled on deactivation.
 	 */
 	public function __construct( PluginIdentity $identity, PsrLoggerInterface $logger ) {
-		$this->wp_cron  = new WpCronBackend( $identity->prefix );
-		$this->backends = array( new ActionSchedulerBackend( $identity->prefix ), $this->wp_cron );
-		$this->blog_id  = get_current_blog_id();
-		$this->logger   = new GuardedLogger( $identity, $logger );
+		$this->action_scheduler = new ActionSchedulerBackend( $identity->prefix );
+		$this->wp_cron          = new WpCronBackend( $identity->prefix );
+		$this->blog_id          = get_current_blog_id();
+		$this->logger           = new GuardedLogger( $identity, $logger );
 	}
 
 	// endregion
@@ -307,7 +307,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 */
 	protected function check_ready( string $method ): true|\WP_Error {
 		$ready = match ( true ) {
-			0 === did_action( 'init' ) || \array_any( $this->backends, static fn ( BackendInterface $backend ): bool => BackendState::Initializing === $backend->get_state() )
+			0 === did_action( 'init' ) || BackendState::Initializing === $this->action_scheduler->get_state()
 				=> new \WP_Error( 'scheduler_not_ready', 'Scheduling waits until init has fired and Action Scheduler has initialized.' ),
 			// Readiness is measured for the site the scheduler was built on, while another site may run other plugins or lack Action Scheduler's tables.
 			get_current_blog_id() !== $this->blog_id
@@ -323,7 +323,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	}
 
 	/**
-	 * Returns the first backend that takes writes, which is WP-Cron when Action Scheduler does not.
+	 * Returns the backend that takes writes, which is WP-Cron when Action Scheduler does not.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -331,7 +331,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 * @return  BackendInterface
 	 */
 	protected function get_writable_backend(): BackendInterface {
-		return \array_find( $this->backends, static fn ( BackendInterface $backend ): bool => BackendState::Supported === $backend->get_state() ) ?? $this->wp_cron;
+		return BackendState::Supported === $this->action_scheduler->get_state() ? $this->action_scheduler : $this->wp_cron;
 	}
 
 	/**
@@ -413,7 +413,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 * @return  list<BackendInterface>
 	 */
 	protected function get_readable_backends(): array {
-		return \array_values( \array_filter( $this->backends, static fn ( BackendInterface $backend ): bool => \in_array( $backend->get_state(), array( BackendState::Supported, BackendState::Unsupported ), true ) ) );
+		return BackendState::Absent === $this->action_scheduler->get_state() ? array( $this->wp_cron ) : array( $this->action_scheduler, $this->wp_cron );
 	}
 
 	// endregion

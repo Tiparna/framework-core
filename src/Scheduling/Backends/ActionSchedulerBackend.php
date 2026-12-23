@@ -48,15 +48,16 @@ final class ActionSchedulerBackend implements BackendInterface {
 
 	// endregion
 
-	// region INHERITED METHODS
+	// region GETTERS
 
 	/**
-	 * {@inheritDoc}
+	 * Returns Action Scheduler's readiness in the current request.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
+	 *
+	 * @return  BackendState
 	 */
-	#[\Override]
 	public function get_state(): BackendState {
 		if ( ! \function_exists( 'as_enqueue_async_action' ) ) {
 			return BackendState::Absent;
@@ -70,6 +71,10 @@ final class ActionSchedulerBackend implements BackendInterface {
 		$version = \ActionScheduler_Versions::instance()->latest_version();
 		return \is_string( $version ) && \version_compare( $version, self::MINIMUM_VERSION, '>=' ) ? BackendState::Supported : BackendState::Unsupported;
 	}
+
+	// endregion
+
+	// region INHERITED METHODS
 
 	/**
 	 * {@inheritDoc}
