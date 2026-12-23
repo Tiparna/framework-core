@@ -254,7 +254,7 @@ final class MigrationRunner implements ComponentInterface {
 			}
 
 			$revision = $stored;
-			if ( $revision !== $cached ) { // Another request can write its stale copy of the autoloaded options back to a persistent object cache, and every later request would then come here again.
+			if ( \is_null( $row ) || $revision !== $cached ) { // Another request can write its stale copy of the autoloaded options back to a persistent object cache, where a 0 reads like a missing row, and every later request would then come here again.
 				OptionRows::forget( $this->option );
 			}
 
