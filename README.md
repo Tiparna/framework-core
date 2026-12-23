@@ -200,13 +200,22 @@ The footprint, a constant of the composition root, names the plugin's data by ki
 ```
 
 ```php
-Uninstaller::run(
-	$acme_pc_identity,
-	$acme_pc_footprint,
-	array(
-		'consent' => array( 'option' => $acme_pc_consent ),
-	)
-);
+try {
+	Uninstaller::run(
+		$acme_pc_identity,
+		$acme_pc_footprint,
+		array(
+			'consent' => array( 'option' => $acme_pc_consent ),
+		)
+	);
+} catch ( RuntimeException $exception ) {
+	if ( defined( 'WP_CLI' ) && true === WP_CLI ) {
+		throw $exception;
+	}
+
+	// wp_die() ends the request before WordPress deletes the files, so the next uninstall retries, and shows the reason where a throw shows only the critical-error page.
+	wp_die( esc_html( $exception->getMessage() ), '', array( 'response' => 500 ) );
+}
 ```
 
 ## Limitations
