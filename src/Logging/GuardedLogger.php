@@ -57,14 +57,14 @@ final class GuardedLogger extends AbstractLogger {
 	 */
 	#[\Override]
 	public function log( mixed $level, string|\Stringable $message, array $context = array() ): void {
-		self::get_severity( $level );
+		$this->get_severity( $level );
 
 		try {
 			$this->logger->log( $level, $message, $context );
 		} catch ( \Throwable $failure ) {
 			// The raw message with its context as JSON keeps the values that no placeholder names.
 			$encoded = wp_json_encode( \array_diff_key( $context, array( 'exception' => true ) ) );
-			\error_log( self::format_record( $this->identity, $level, "$message $encoded", $context ) . "\nThe logger failed: $failure" ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The wrapped logger failed.
+			\error_log( $this->format_record( $this->identity, $level, "$message $encoded", $context ) . "\nThe logger failed: $failure" ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The wrapped logger failed.
 		}
 	}
 

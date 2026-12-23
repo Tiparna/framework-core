@@ -123,7 +123,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 
 			return $this->get_writable_backend()->enqueue( $hook, $priority );
 		} catch ( \Throwable $exception ) {
-			return self::get_failure( $exception );
+			return $this->get_failure( $exception );
 		}
 	}
 
@@ -153,7 +153,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 
 			return $this->get_writable_backend()->schedule_single( $hook, $timestamp, $priority );
 		} catch ( \Throwable $exception ) {
-			return self::get_failure( $exception );
+			return $this->get_failure( $exception );
 		}
 	}
 
@@ -183,7 +183,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 
 			return $this->get_writable_backend()->schedule_recurring( $hook, $recurrence, $priority );
 		} catch ( \Throwable $exception ) {
-			return self::get_failure( $exception );
+			return $this->get_failure( $exception );
 		}
 	}
 
@@ -219,7 +219,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 		try {
 			return $this->clear( $hook );
 		} catch ( \Throwable $exception ) {
-			return self::get_failure( $exception );
+			return $this->get_failure( $exception );
 		}
 	}
 
@@ -249,7 +249,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 
 			return true;
 		} catch ( \Throwable $exception ) {
-			return self::get_failure( $exception );
+			return $this->get_failure( $exception );
 		}
 	}
 
@@ -346,7 +346,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 *
 	 * @return  \WP_Error
 	 */
-	protected static function get_failure( \Throwable $exception ): \WP_Error {
+	protected function get_failure( \Throwable $exception ): \WP_Error {
 		return new \WP_Error( 'scheduler_failed', $exception->getMessage(), $exception );
 	}
 

@@ -111,7 +111,7 @@ final readonly class Lock {
 			return LockClaim::Busy; // The row was another owner's hold until its release after the insert.
 		}
 
-		$held = self::read( $row->value );
+		$held = $this->read( $row->value );
 		if ( ! \is_null( $held ) && $now <= $held['time'] + $held['ttl'] ) {
 			return LockClaim::Busy;
 		}
@@ -135,7 +135,7 @@ final readonly class Lock {
 	 */
 	public function refresh( string $owner ): bool {
 		$row = OptionRows::get( $this->option );
-		if ( \is_null( $row ) || ( self::read( $row->value )['owner'] ?? null ) !== $owner ) {
+		if ( \is_null( $row ) || ( $this->read( $row->value )['owner'] ?? null ) !== $owner ) {
 			return false;
 		}
 
@@ -158,7 +158,7 @@ final readonly class Lock {
 	 */
 	public function release( string $owner ): void {
 		$row = OptionRows::get( $this->option );
-		if ( ! \is_null( $row ) && ( self::read( $row->value )['owner'] ?? null ) === $owner ) {
+		if ( ! \is_null( $row ) && ( $this->read( $row->value )['owner'] ?? null ) === $owner ) {
 			OptionRows::delete( $row );
 		}
 	}
@@ -198,7 +198,7 @@ final readonly class Lock {
 	 *
 	 * @return  Hold|null
 	 */
-	protected static function read( mixed $value ): ?array {
+	protected function read( mixed $value ): ?array {
 		if ( ! \is_array( $value ) ) {
 			return null;
 		}

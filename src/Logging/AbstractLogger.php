@@ -63,7 +63,7 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	 */
 	public function __construct( ?string $threshold = null ) {
 		if ( ! \is_null( $threshold ) ) {
-			$this->threshold = self::get_severity( $threshold );
+			$this->threshold = $this->get_severity( $threshold );
 		}
 	}
 
@@ -85,7 +85,7 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	 *
 	 * @return  int
 	 */
-	protected static function get_severity( mixed $level ): int {
+	protected function get_severity( mixed $level ): int {
 		if ( ! \is_string( $level ) || ! \array_key_exists( $level, self::SEVERITIES ) ) {
 			$shown = \is_string( $level ) ? $level : \get_debug_type( $level );
 			throw new PsrInvalidArgumentException( "Log level '$shown' is not a PSR-3 level." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
@@ -119,7 +119,7 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	 *
 	 * @return  string
 	 */
-	protected static function interpolate( string $message, array $context ): string {
+	protected function interpolate( string $message, array $context ): string {
 		$replacements = array();
 		foreach ( $context as $key => $value ) {
 			$placeholder = '{' . $key . '}';
@@ -150,7 +150,7 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	 *
 	 * @return  string
 	 */
-	protected static function format_record( PluginIdentity $identity, string $level, string $message, array $context ): string {
+	protected function format_record( PluginIdentity $identity, string $level, string $message, array $context ): string {
 		$exception = $context['exception'] ?? null;
 		return "[$identity->slug.$level] $message" . ( $exception instanceof \Throwable ? "\n$exception" : '' );
 	}

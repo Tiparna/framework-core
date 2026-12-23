@@ -83,9 +83,9 @@ final class ActionSchedulerBackend implements BackendInterface {
 		$running = as_get_scheduled_actions( $this->get_query( $hook, \ActionScheduler_Store::STATUS_RUNNING ), OBJECT );
 		return array(
 			'pending'           => \count( $pending ),
-			'pending_intervals' => self::get_intervals( $pending ),
+			'pending_intervals' => $this->get_intervals( $pending ),
 			'running'           => \count( $running ),
-			'running_recurring' => \count( self::get_intervals( $running ) ),
+			'running_recurring' => \count( $this->get_intervals( $running ) ),
 		);
 	}
 
@@ -183,7 +183,7 @@ final class ActionSchedulerBackend implements BackendInterface {
 	 *
 	 * @return  list<int<0, max>>
 	 */
-	protected static function get_intervals( array $actions ): array {
+	protected function get_intervals( array $actions ): array {
 		$intervals = array();
 		foreach ( $actions as $action ) {
 			$schedule = $action instanceof \ActionScheduler_Action ? $action->get_schedule() : null;

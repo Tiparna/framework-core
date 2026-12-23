@@ -56,12 +56,12 @@ final class ErrorLogLogger extends AbstractLogger {
 	 */
 	#[\Override]
 	public function log( mixed $level, string|\Stringable $message, array $context = array() ): void {
-		$severity = self::get_severity( $level );
+		$severity = $this->get_severity( $level );
 		if ( $severity < $this->get_threshold() ) {
 			return;
 		}
 
-		\error_log( self::format_record( $this->identity, $level, self::interpolate( (string) $message, $context ), $context ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Writing to the error log is this logger's purpose.
+		\error_log( $this->format_record( $this->identity, $level, $this->interpolate( (string) $message, $context ), $context ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Writing to the error log is this logger's purpose.
 		do_action( "qm/$level", $message, $context );
 	}
 

@@ -107,7 +107,7 @@ final class CapabilityGrants implements ComponentInterface {
 		// The request loaded both autoloaded rows once, at its start, and the run writes each back whole, so it reads them as stored. The roles come first, because a run records its pending grants before it makes them.
 		try {
 			$stored = $roles->use_db ? OptionRows::get( $roles->role_key )?->value : null;
-			$row    = self::parse_row( OptionRows::get( $this->ledger_option )?->value );
+			$row    = $this->parse_row( OptionRows::get( $this->ledger_option )?->value );
 		} catch ( RuntimeException $exception ) {
 			$this->logger->warning( 'The roles or ledger row could not be read, so the next request makes the capability changes.', array( 'exception' => $exception ) );
 			return;
@@ -130,7 +130,7 @@ final class CapabilityGrants implements ComponentInterface {
 		foreach ( $row['pending'] as $role => $caps ) {
 			foreach ( $caps as $cap ) {
 				// A pending pair that its role holds was granted by a run that did not finish.
-				if ( true === ( self::get_capabilities( $roles->roles, $role )[ $cap ] ?? null ) && ! \in_array( $cap, $owned[ $role ] ?? array(), true ) ) {
+				if ( true === ( $this->get_capabilities( $roles->roles, $role )[ $cap ] ?? null ) && ! \in_array( $cap, $owned[ $role ] ?? array(), true ) ) {
 					$owned[ $role ][] = $cap;
 				}
 			}
@@ -139,7 +139,7 @@ final class CapabilityGrants implements ComponentInterface {
 		$ledger  = array();
 		$revoked = array();
 		foreach ( $owned as $role => $caps ) {
-			$held = self::get_capabilities( $roles->roles, $role );
+			$held = $this->get_capabilities( $roles->roles, $role );
 			if ( \is_null( $held ) ) {
 				continue;
 			}
@@ -156,7 +156,7 @@ final class CapabilityGrants implements ComponentInterface {
 
 		$granted = array();
 		foreach ( $this->grants as $role => $caps ) {
-			$held = self::get_capabilities( $roles->roles, $role );
+			$held = $this->get_capabilities( $roles->roles, $role );
 			if ( \is_null( $held ) ) {
 				continue;
 			}
@@ -189,7 +189,7 @@ final class CapabilityGrants implements ComponentInterface {
 		$pending = array();
 		foreach ( $granted as $role => $caps ) {
 			foreach ( $caps as $cap ) {
-				if ( true === ( self::get_capabilities( $stored, $role )[ $cap ] ?? null ) ) {
+				if ( true === ( $this->get_capabilities( $stored, $role )[ $cap ] ?? null ) ) {
 					$ledger[ $role ][] = $cap;
 				} else {
 					$pending[ $role ][] = $cap;
@@ -199,7 +199,7 @@ final class CapabilityGrants implements ComponentInterface {
 		}
 
 		foreach ( $revoked as $role => $caps ) {
-			$kept = self::get_capabilities( $stored, $role );
+			$kept = $this->get_capabilities( $stored, $role );
 			foreach ( $caps as $cap ) {
 				if ( \is_null( $kept ) || \array_key_exists( $cap, $kept ) ) {
 					$ledger[ $role ][] = $cap;
@@ -261,7 +261,7 @@ final class CapabilityGrants implements ComponentInterface {
 	 * @return  array{fingerprint: string, grants: Pairs, pending: Pairs}
 	 */
 	protected function get_row(): array {
-		return self::parse_row( get_option( $this->ledger_option ) );
+		return $this->parse_row( get_option( $this->ledger_option ) );
 	}
 
 	/**
@@ -274,15 +274,15 @@ final class CapabilityGrants implements ComponentInterface {
 	 *
 	 * @return  array{fingerprint: string, grants: Pairs, pending: Pairs}
 	 */
-	protected static function parse_row( mixed $row ): array {
+	protected function parse_row( mixed $row ): array {
 		if ( ! \is_array( $row ) || 1 !== ( $row['v'] ?? null ) ) {
 			$row = array();
 		}
 
 		return array(
 			'fingerprint' => \is_string( $row['fingerprint'] ?? null ) ? $row['fingerprint'] : '',
-			'grants'      => self::get_pairs( $row['grants'] ?? null ),
-			'pending'     => self::get_pairs( $row['pending'] ?? null ),
+			'grants'      => $this->get_pairs( $row['grants'] ?? null ),
+			'pending'     => $this->get_pairs( $row['pending'] ?? null ),
 		);
 	}
 
@@ -322,7 +322,7 @@ final class CapabilityGrants implements ComponentInterface {
 	 *
 	 * @return  array<array-key, mixed>|null
 	 */
-	protected static function get_capabilities( mixed $roles, string $role ): ?array {
+	protected function get_capabilities( mixed $roles, string $role ): ?array {
 		$data = \is_array( $roles ) ? $roles[ $role ] ?? null : null;
 		return \is_array( $data ) && \is_array( $data['capabilities'] ?? null ) ? $data['capabilities'] : null;
 	}
@@ -337,7 +337,7 @@ final class CapabilityGrants implements ComponentInterface {
 	 *
 	 * @return  Pairs
 	 */
-	protected static function get_pairs( mixed $value ): array {
+	protected function get_pairs( mixed $value ): array {
 		$pairs = array();
 		foreach ( \is_array( $value ) ? $value : array() as $role => $caps ) {
 			if ( \is_string( $role ) && '' !== $role && \is_array( $caps ) ) {

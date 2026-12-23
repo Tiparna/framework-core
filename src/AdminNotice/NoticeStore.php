@@ -134,7 +134,7 @@ final class NoticeStore {
 			return false;
 		}
 
-		$state = $this->get_hidden( $notice->scope, $user_id )[ self::get_hidden_key( $notice->scope, $notice->id ) ]['state'] ?? null;
+		$state = $this->get_hidden( $notice->scope, $user_id )[ $this->get_hidden_key( $notice->scope, $notice->id ) ]['state'] ?? null;
 		return 'dismissed' === $state || ( 'delivered' === $state && ! $notice->persistent );
 	}
 
@@ -204,7 +204,7 @@ final class NoticeStore {
 	 */
 	public function hide( NoticeScope $scope, string $id, int $user_id, string $state ): bool {
 		$hidden = $this->get_hidden( $scope, $user_id );
-		$key    = self::get_hidden_key( $scope, $id );
+		$key    = $this->get_hidden_key( $scope, $id );
 		if ( ( $hidden[ $key ]['state'] ?? null ) === $state ) {
 			return false;
 		}
@@ -266,7 +266,7 @@ final class NoticeStore {
 	 *
 	 * @return  string
 	 */
-	protected static function get_hidden_key( NoticeScope $scope, string $id ): string {
+	protected function get_hidden_key( NoticeScope $scope, string $id ): string {
 		return NoticeScope::Network === $scope ? 'network:' . get_current_network_id() . ":$id" : "$scope->value:$id";
 	}
 
