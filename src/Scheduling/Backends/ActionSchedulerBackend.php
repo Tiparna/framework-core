@@ -28,7 +28,7 @@ final class ActionSchedulerBackend implements BackendInterface {
 	 *
 	 * @var     string
 	 */
-	protected const string MINIMUM_VERSION = '4.1.0';
+	protected const string MINIMUM_VERSION = '4.2.0';
 
 	// endregion
 
