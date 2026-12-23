@@ -256,7 +256,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	// region METHODS
 
 	/**
-	 * Unschedules every hook the footprint names under cron_hooks and as_hooks, and logs a warning for each one that stays scheduled.
+	 * Unschedules every hook the footprint names under cron_hooks and as_hooks, and logs a warning for each one it could not unschedule.
 	 *
 	 * A plugin calls it on deactivation, because a job left behind would fire a hook that no code handles.
 	 *
