@@ -3,7 +3,7 @@
 namespace Tiparna\Framework\Core;
 
 use Psr\Container\ContainerInterface as PsrContainerInterface;
-use Tiparna\Framework\Shared\Exception\LogicException;
+use Tiparna\Framework\Core\Shared\Exception\LogicException;
 
 \defined( 'ABSPATH' ) || exit;
 

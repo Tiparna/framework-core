@@ -2,8 +2,8 @@
 
 namespace Tiparna\Framework\Core\Scheduling;
 
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
-use Tiparna\Framework\Shared\ValueObject\AbstractValueObject;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\ValueObject\AbstractValueObject;
 
 \defined( 'ABSPATH' ) || exit;
 

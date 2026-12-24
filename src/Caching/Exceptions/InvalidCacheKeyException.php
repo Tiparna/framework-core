@@ -3,7 +3,7 @@
 namespace Tiparna\Framework\Core\Caching\Exceptions;
 
 use Psr\SimpleCache\InvalidArgumentException as PsrInvalidArgumentException;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 

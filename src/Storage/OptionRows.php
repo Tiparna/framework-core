@@ -2,8 +2,8 @@
 
 namespace Tiparna\Framework\Core\Storage;
 
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
-use Tiparna\Framework\Shared\Exception\RuntimeException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\RuntimeException;
 
 \defined( 'ABSPATH' ) || exit;
 

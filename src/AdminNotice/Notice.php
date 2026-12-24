@@ -2,9 +2,9 @@
 
 namespace Tiparna\Framework\Core\AdminNotice;
 
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
-use Tiparna\Framework\Shared\Serialization\ArrayableInterface;
-use Tiparna\Framework\Shared\ValueObject\AbstractValueObject;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Serialization\ArrayableInterface;
+use Tiparna\Framework\Core\Shared\ValueObject\AbstractValueObject;
 
 \defined( 'ABSPATH' ) || exit;
 

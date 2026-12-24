@@ -10,7 +10,7 @@ use Tiparna\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
 use Tiparna\Framework\Core\Scheduling\Backends\BackendInterface;
 use Tiparna\Framework\Core\Scheduling\Backends\BackendState;
 use Tiparna\Framework\Core\Scheduling\Backends\WpCronBackend;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 

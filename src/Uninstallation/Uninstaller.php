@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Core\Uninstallation;
 use Tiparna\Framework\Core\Logging\ErrorLogLogger;
 use Tiparna\Framework\Core\Logging\GuardedLogger;
 use Tiparna\Framework\Core\PluginIdentity;
-use Tiparna\Framework\Shared\Exception\RuntimeException;
+use Tiparna\Framework\Core\Shared\Exception\RuntimeException;
 
 \defined( 'ABSPATH' ) || exit;
 

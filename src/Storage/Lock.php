@@ -5,8 +5,8 @@ namespace Tiparna\Framework\Core\Storage;
 use Psr\Clock\ClockInterface as PsrClockInterface;
 use Tiparna\Framework\Core\Clock\SystemClock;
 use Tiparna\Framework\Core\PluginIdentity;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
-use Tiparna\Framework\Shared\Exception\RuntimeException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\RuntimeException;
 
 \defined( 'ABSPATH' ) || exit;
 

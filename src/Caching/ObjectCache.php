@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Core\Caching;
 use Psr\SimpleCache\CacheInterface as PsrCacheInterface;
 use Tiparna\Framework\Core\Caching\Exceptions\InvalidCacheKeyException;
 use Tiparna\Framework\Core\PluginIdentity;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 
