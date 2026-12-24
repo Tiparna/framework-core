@@ -138,6 +138,39 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	}
 
 	/**
+	 * Returns the context with each value that JSON cannot encode replaced by the name of its type, and a Throwable under the exception key by its text.
+	 *
+	 * JSON would turn a Throwable into an empty object, and a jsonSerialize() that throws would escape the logger.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   array<mixed> $context The record's context.
+	 *
+	 * @return  array<mixed>
+	 */
+	protected function get_encodable_context( array $context ): array {
+		foreach ( $context as $key => $value ) {
+			if ( 'exception' === $key && $value instanceof \Throwable ) {
+				$context[ $key ] = (string) $value;
+				continue;
+			}
+
+			try {
+				$json = wp_json_encode( $value );
+			} catch ( \Throwable ) {
+				$json = false;
+			}
+
+			if ( false === $json ) {
+				$context[ $key ] = \get_debug_type( $value );
+			}
+		}
+
+		return $context;
+	}
+
+	/**
 	 * Returns the record as one entry of the PHP error log: the plugin's slug and the level, the message, and any Throwable under the context's exception key on the lines after.
 	 *
 	 * @since   2.0.0

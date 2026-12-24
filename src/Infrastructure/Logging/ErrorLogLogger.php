@@ -62,7 +62,11 @@ final class ErrorLogLogger extends AbstractLogger {
 		}
 
 		\error_log( $this->format_record( $this->identity, $level, $this->interpolate( (string) $message, $context ), $context ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Writing to the error log is this logger's purpose.
-		do_action( "qm/$level", $message, $context );
+		try {
+			do_action( "qm/$level", $message, $context );
+		} catch ( \Throwable $exception ) {
+			\error_log( $this->format_record( $this->identity, $level, "The logger failed: $exception", array() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The error log already holds the record, so only the failure is missing.
+		}
 	}
 
 	// endregion
