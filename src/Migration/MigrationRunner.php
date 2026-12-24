@@ -313,9 +313,17 @@ final class MigrationRunner implements ComponentInterface {
 
 				$this->deadline ??= $this->get_time() + $this->batch_time_limit;
 
-				$finished = true;
+				$position = null;
+				$last_id  = 0;
+				$next_id  = null;
 				if ( $step instanceof BatchedMigrationStepInterface ) {
-					$finished = ! $step->process_batch();
+					$position = OptionRows::get( "{$this->option}_position" );
+					$value    = $position?->value;
+					if ( \is_array( $value ) && 1 === ( $value['v'] ?? null ) && ( $value['revision'] ?? null ) === $revision && \is_int( $value['last_id'] ?? null ) ) { // A run whose lock was taken over can leave the position of an earlier step.
+						$last_id = $value['last_id'];
+					}
+
+					$next_id = $step->process_batch( $last_id );
 					if ( wp_cache_supports( 'flush_runtime' ) ) {
 						wp_cache_flush_runtime();
 					}
@@ -327,9 +335,20 @@ final class MigrationRunner implements ComponentInterface {
 					return;
 				}
 
-				if ( $finished ) {
+				if ( \is_null( $next_id ) ) {
 					$this->checkpoint( $revision + 1 );
 					++$revision;
+				} elseif ( $next_id !== $last_id ) {
+					$value = array(
+						'v'        => 1,
+						'revision' => $revision,
+						'last_id'  => $next_id,
+					);
+					if ( \is_null( $position ) ) { // A row that another run changed since the read stays as it is, and the next batch starts from it.
+						OptionRows::insert( "{$this->option}_position", $value );
+					} else {
+						OptionRows::replace( $position, $value );
+					}
 				}
 
 				if ( false !== get_option( "{$this->option}_error" ) ) { // The step or batch succeeded, so a recorded failure is no longer current.
@@ -443,7 +462,7 @@ final class MigrationRunner implements ComponentInterface {
 	}
 
 	/**
-	 * Records a reached revision, and the highest revision ever reached.
+	 * Records a reached revision, and the highest revision ever reached, and clears the position of the step that was running.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -455,6 +474,7 @@ final class MigrationRunner implements ComponentInterface {
 	 * @return  void
 	 */
 	protected function checkpoint( int $revision ): void {
+		delete_option( "{$this->option}_position" ); // The position goes first, so that a request killed in between makes the step start over instead of skipping records in a later run.
 		if ( ! update_option( $this->option, $revision, true ) ) {
 			throw new RuntimeException( "Could not record data revision '$revision'." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
 		}
