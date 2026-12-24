@@ -62,7 +62,7 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 ## Usage
 
-`PluginBoot` runs a plugin's composition inside the boot error boundary, and `PluginKernel` registers its components, each a `ComponentInterface` that `ConditionalComponentInterface` gates and `CompositeComponentInterface` groups. `AdminNotice/` holds the notices, `Asset/` the script and style registration, `Capability/` the capability grants, `Migration/` the migration runner and `Uninstallation/` the engine `uninstall.php` runs.
+`PluginBoot` runs a plugin's composition inside the boot error boundary, `PluginRequirements` checks what the plugin needs to run, and `PluginKernel` registers its components, each a `ComponentInterface` that `ConditionalComponentInterface` gates and `CompositeComponentInterface` groups. `AdminNotice/` holds the notices, `Asset/` the script and style registration, `Capability/` the capability grants, `Migration/` the migration runner and `Uninstallation/` the engine `uninstall.php` runs.
 
 `Infrastructure/` holds the services that these and a plugin's own components call: `Caching/` two PSR-16 caches, `Locking/` a lock, `Logging/` the PSR-3 loggers, `Scheduling/` the scheduler with its hook and recurrence types and `Storage/` the option rows. `Shared/` holds plain PHP that calls no WordPress and uses no other part of core: a PSR-20 clock, a base for value objects that compare by their values, `ArrayableInterface` for an object that round-trips through an array any store keeps, whatever prefix scopes its class, and the exceptions the framework throws, which extend PHP's `InvalidArgumentException`, `LogicException` and `RuntimeException` and share `ExceptionInterface`, so one `catch` takes them all.
 
@@ -97,7 +97,7 @@ function acme_pc_plugin(): Plugin {
 }
 ```
 
-One composition root builds the plugin. It builds one `PluginIdentity` from the entry file, the slug and the prefix, and hands it to every framework class it builds, in place of those strings: the slug names the plugin's REST namespace and, with underscores for its dashes, roots its hook names, and the prefix starts every option, transient and meta name the framework stores for the plugin. The container defines the identity, so a component that builds a settings page or form takes it by constructor. `PluginBoot` runs its composition and, when it throws, logs the failure and tells administrators instead of breaking the site, rethrowing only in local and development environments. The composition registers the migration runner, over the steps that the plugin's final `Migrations` class returns as first-class callables to its protected statics, then boots the kernel, which builds each top-level component through the container, the scheduler first, and registers its hooks:
+One composition root builds the plugin. It builds one `PluginIdentity` from the entry file, the slug and the prefix, and hands it to every framework class it builds, in place of those strings: the slug names the plugin's REST namespace and, with underscores for its dashes, roots its hook names, and the prefix starts every option, transient and meta name the framework stores for the plugin. The container defines the identity, so a component that builds a settings page or form takes it by constructor. `PluginBoot` runs its composition and, when it throws, logs the failure and tells administrators instead of breaking the site, rethrowing only in local and development environments. The composition first checks what the plugin needs beyond the floors its headers declare: `PluginRequirements::check()` takes each need, such as another plugin at a version, a PHP extension or a setting, by a name and whether it is met, and shows a notice that names those that are not. The composition then returns `false`, which leaves the plugin off without an error. A need of one feature goes into its component's `should_load()` instead, which shows no notice. The composition next registers the migration runner, over the steps that the plugin's final `Migrations` class returns as first-class callables to its protected statics, then boots the kernel, which builds each top-level component through the container, the scheduler first, and registers its hooks:
 
 ```php
 use Acme\PersonaCore\Scoped\DI\Container;
@@ -110,6 +110,7 @@ use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginBoot;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginKernel;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginRequirements;
 
 // ...
 
@@ -146,6 +147,10 @@ final class Plugin {
 	// ...
 
 	protected function compose(): bool {
+		if ( ! PluginRequirements::check( $this->identity, array( 'PHP extension mbstring' => \extension_loaded( 'mbstring' ) ) ) ) {
+			return false;
+		}
+
 		$this->migrations = new MigrationRunner( $this->identity, Migrations::get_steps(), $this->logger, $this->scheduler );
 		$this->migrations->register_hooks();
 
