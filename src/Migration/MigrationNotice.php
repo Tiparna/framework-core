@@ -108,7 +108,7 @@ final class MigrationNotice {
 	/**
 	 * Runs the runner's scheduled hook once in this request for a user who can activate plugins, then returns to the referring page.
 	 *
-	 * It serves sites whose scheduler does not advance, such as sites with WP-Cron disabled and no system cron.
+	 * It serves sites whose scheduler does not advance, such as sites with WP-Cron disabled and no system cron, and users who fixed what made a run fail, for whom the runner skips its wait after a failure. While another run holds the lock, it does nothing.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
