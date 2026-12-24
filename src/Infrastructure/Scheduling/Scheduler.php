@@ -256,14 +256,14 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	// region METHODS
 
 	/**
-	 * Unschedules every hook the footprint names under cron_hooks and as_hooks, and logs a warning for each one it could not unschedule.
+	 * Unschedules every job the footprint names under scheduled_hooks and as_groups, and logs a warning for each name it could not unschedule.
 	 *
-	 * A plugin calls it on deactivation, because a job left behind would fire a hook that no code handles.
+	 * A plugin calls it on deactivation, because a job left behind would fire a hook that no code handles. A group's jobs go whether or not the footprint names their hooks, so a plugin recreates such a job from its stored data.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @phpstan-param array{cron_hooks?: list<non-empty-string>, as_hooks?: list<non-empty-string>, ...} $footprint
+	 * @phpstan-param array{scheduled_hooks?: list<non-empty-string>, as_groups?: list<non-empty-string>, ...} $footprint
 	 *
 	 * @param   array<string, mixed> $footprint The plugin's stored data by kind, as its uninstall hands it to the engine.
 	 *
@@ -272,15 +272,23 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 * @return  void
 	 */
 	public function unschedule_footprint( array $footprint ): void {
-		foreach ( array( ...( $footprint['cron_hooks'] ?? array() ), ...( $footprint['as_hooks'] ?? array() ) ) as $hook ) {
-			$unscheduled = $this->unschedule_hook( $hook );
-			if ( true !== $unscheduled ) {
+		$results = array();
+		foreach ( $footprint['scheduled_hooks'] ?? array() as $hook ) {
+			$results[ "hook $hook" ] = $this->unschedule_hook( $hook );
+		}
+
+		foreach ( $footprint['as_groups'] ?? array() as $group ) {
+			$results[ "group $group" ] = $this->unschedule_group( $group );
+		}
+
+		foreach ( $results as $job => $result ) {
+			if ( true !== $result ) {
 				$this->logger->warning(
-					'Could not unschedule {hook} on deactivation: {error}',
+					'Could not unschedule {job} on deactivation: {error}',
 					array(
-						'hook'      => $hook,
-						'error'     => $unscheduled->get_error_message(),
-						'exception' => $unscheduled->get_error_data(),
+						'job'       => $job,
+						'error'     => $result->get_error_message(),
+						'exception' => $result->get_error_data(),
 					)
 				);
 			}
@@ -290,6 +298,34 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	// endregion
 
 	// region HELPERS
+
+	/**
+	 * Cancels the pending actions of an Action Scheduler group, and does nothing without Action Scheduler.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   string $group The group's name.
+	 *
+	 * @return  true|\WP_Error
+	 */
+	protected function unschedule_group( string $group ): true|\WP_Error {
+		$ready = $this->check_ready( __CLASS__ . '::unschedule_footprint' );
+		if ( true !== $ready ) {
+			return $ready;
+		}
+
+		try {
+			// Given no group name, which it also takes '0' for, Action Scheduler would cancel other plugins' pending actions.
+			if ( ! \in_array( $group, array( '', '0' ), true ) && BackendState::Absent !== $this->action_scheduler->get_state() ) {
+				as_unschedule_all_actions( '', array(), $group );
+			}
+
+			return true;
+		} catch ( \Throwable $exception ) {
+			return $this->get_failure( $exception );
+		}
+	}
 
 	/**
 	 * Returns true when scheduling is ready, and otherwise an error with a developer notice.

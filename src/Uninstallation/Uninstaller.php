@@ -15,7 +15,7 @@ use Tiparna\Framework\Core\Shared\Exception\RuntimeException;
  * @since   2.0.0
  * @version 2.0.0
  *
- * @phpstan-type Footprint array{cron_hooks?: list<non-empty-string>, as_hooks?: list<non-empty-string>, as_groups?: list<non-empty-string>, options?: list<non-empty-string>, option_prefixes?: list<non-empty-string>, transients?: list<non-empty-string>, post_types?: list<non-empty-string>, comment_types?: list<non-empty-string>, meta?: array<string, list<non-empty-string>>, meta_prefixes?: array<string, list<non-empty-string>>, user_meta_site?: list<non-empty-string>, user_meta_site_prefixes?: list<non-empty-string>, user_meta_global?: list<non-empty-string>, user_meta_global_prefixes?: list<non-empty-string>, network_options?: list<non-empty-string>, capabilities?: list<non-empty-string>, tables?: list<non-empty-string>}
+ * @phpstan-type Footprint array{scheduled_hooks?: list<non-empty-string>, as_groups?: list<non-empty-string>, options?: list<non-empty-string>, option_prefixes?: list<non-empty-string>, transients?: list<non-empty-string>, post_types?: list<non-empty-string>, comment_types?: list<non-empty-string>, meta?: array<string, list<non-empty-string>>, meta_prefixes?: array<string, list<non-empty-string>>, user_meta_site?: list<non-empty-string>, user_meta_site_prefixes?: list<non-empty-string>, user_meta_global?: list<non-empty-string>, user_meta_global_prefixes?: list<non-empty-string>, network_options?: list<non-empty-string>, capabilities?: list<non-empty-string>, tables?: list<non-empty-string>}
  * @phpstan-type Args array{consent?: array{option?: string, constant?: string}, meta_types?: array<string, array{meta_type?: string, meta_tables?: list<non-empty-string>}>, cleanup?: callable(array{scope: 'site'|'network', site_id: int, plugin_file: string}): void}
  */
 final class Uninstaller {
@@ -213,7 +213,7 @@ final class Uninstaller {
 
 		$failures_before = \count( $this->failures );
 		try {
-			foreach ( $this->footprint['cron_hooks'] ?? array() as $hook ) {
+			foreach ( $this->footprint['scheduled_hooks'] ?? array() as $hook ) {
 				$wpdb->flush();
 				try {
 					$result = wp_unschedule_hook( $hook, true );
@@ -226,7 +226,7 @@ final class Uninstaller {
 
 			if ( \function_exists( 'as_unschedule_all_actions' ) ) { // Action Scheduler is loaded only while a plugin that bundles it is active.
 				$jobs = array();
-				foreach ( $this->footprint['as_hooks'] ?? array() as $hook ) {
+				foreach ( $this->footprint['scheduled_hooks'] ?? array() as $hook ) {
 					$jobs[ "Action Scheduler hook $hook" ] = array( $hook );
 				}
 
