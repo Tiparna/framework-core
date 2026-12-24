@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Caching\Exceptions;
+namespace Tiparna\Framework\Core\Infrastructure\Caching\Exceptions;
 
 use Psr\SimpleCache\InvalidArgumentException as PsrInvalidArgumentException;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;

@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Caching;
+namespace Tiparna\Framework\Core\Infrastructure\Caching;
 
 use Psr\SimpleCache\CacheInterface as PsrCacheInterface;
-use Tiparna\Framework\Core\Caching\Exceptions\InvalidCacheKeyException;
+use Tiparna\Framework\Core\Infrastructure\Caching\Exceptions\InvalidCacheKeyException;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 

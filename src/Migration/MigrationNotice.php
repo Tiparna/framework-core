@@ -3,8 +3,8 @@
 namespace Tiparna\Framework\Core\Migration;
 
 use Tiparna\Framework\Bootstrap\AdminNotice;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\ScheduledHook;
 use Tiparna\Framework\Core\PluginIdentity;
-use Tiparna\Framework\Core\Scheduling\ScheduledHook;
 
 \defined( 'ABSPATH' ) || exit;
 

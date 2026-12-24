@@ -4,7 +4,7 @@ namespace Tiparna\Framework\Core\AdminNotice;
 
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\Framework\Core\ComponentInterface;
-use Tiparna\Framework\Core\Logging\GuardedLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\GuardedLogger;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Core\Shared\Exception\LogicException;

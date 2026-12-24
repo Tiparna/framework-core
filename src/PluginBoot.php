@@ -4,7 +4,7 @@ namespace Tiparna\Framework\Core;
 
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\Framework\Bootstrap\AdminNotice;
-use Tiparna\Framework\Core\Logging\GuardedLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\GuardedLogger;
 
 \defined( 'ABSPATH' ) || exit;
 

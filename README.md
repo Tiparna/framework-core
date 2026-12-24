@@ -62,7 +62,9 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 ## Usage
 
-`PluginBoot` runs a plugin's composition inside the boot error boundary, and `PluginKernel` registers its components, each a `ComponentInterface` that `ConditionalComponentInterface` gates and `CompositeComponentInterface` groups. `AdminNotice/` holds the notices, `Asset/` the script and style registration, `Caching/` two PSR-16 caches, `Capability/` the capability grants, `Clock/` a PSR-20 clock, `Logging/` the PSR-3 loggers, `Migration/` the migration runner, `Scheduling/` the scheduler with its hook and recurrence types, `Storage/` the lock and the option rows, and `Uninstallation/` the engine `uninstall.php` runs.
+`PluginBoot` runs a plugin's composition inside the boot error boundary, and `PluginKernel` registers its components, each a `ComponentInterface` that `ConditionalComponentInterface` gates and `CompositeComponentInterface` groups. `AdminNotice/` holds the notices, `Asset/` the script and style registration, `Capability/` the capability grants, `Migration/` the migration runner and `Uninstallation/` the engine `uninstall.php` runs.
+
+`Infrastructure/` holds the services that these and a plugin's own components call: `Caching/` two PSR-16 caches, `Locking/` a lock, `Logging/` the PSR-3 loggers, `Scheduling/` the scheduler with its hook and recurrence types and `Storage/` the option rows. `Shared/` holds plain PHP that calls no WordPress and uses no other part of core: a PSR-20 clock, a base for value objects that compare by their values, `ArrayableInterface` for an object that round-trips through an array any store keeps, whatever prefix scopes its class, and the exceptions the framework throws, which extend PHP's `InvalidArgumentException`, `LogicException` and `RuntimeException` and share `ExceptionInterface`, so one `catch` takes them all.
 
 The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
 
@@ -101,13 +103,13 @@ One composition root builds the plugin. It builds one `PluginIdentity` from the 
 use Acme\PersonaCore\Scoped\DI\Container;
 use Acme\PersonaCore\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\Scheduler;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginBoot;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginKernel;
-use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Scheduling\Scheduler;
-use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
 
 // ...
 
@@ -235,7 +237,7 @@ The four packages release together under one version, which the [changelog](http
 
 The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments, option and meta keys, REST routes and the path of bootstrap's `load.php` are contract too.
 
-The `Tiparna\Framework\Core\Scheduling\Backends\` namespace is internal, so a class there is internal even without its tag.
+The `Tiparna\Framework\Core\Infrastructure\Scheduling\Backends\` namespace is internal, so a class there is internal even without its tag.
 
 Releases follow SemVer on this contract from the first tag: a break of it ships as the next major, and internals change in any release. Plugins on different majors run side by side, because each ships its own prefixed copy.
 

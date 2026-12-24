@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Scheduling\Backends;
+namespace Tiparna\Framework\Core\Infrastructure\Scheduling\Backends;
 
-use Tiparna\Framework\Core\Scheduling\Recurrence;
-use Tiparna\Framework\Core\Scheduling\ScheduledHook;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\Recurrence;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\ScheduledHook;
 
 \defined( 'ABSPATH' ) || exit;
 

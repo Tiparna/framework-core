@@ -4,17 +4,17 @@ namespace Tiparna\Framework\Core\Migration;
 
 use Psr\Clock\ClockInterface as PsrClockInterface;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
-use Tiparna\Framework\Core\Clock\SystemClock;
 use Tiparna\Framework\Core\ComponentInterface;
-use Tiparna\Framework\Core\Logging\GuardedLogger;
+use Tiparna\Framework\Core\Infrastructure\Locking\Lock;
+use Tiparna\Framework\Core\Infrastructure\Locking\LockClaim;
+use Tiparna\Framework\Core\Infrastructure\Logging\GuardedLogger;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\ScheduledHook;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
+use Tiparna\Framework\Core\Infrastructure\Storage\OptionRows;
 use Tiparna\Framework\Core\PluginIdentity;
-use Tiparna\Framework\Core\Scheduling\ScheduledHook;
-use Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use Tiparna\Framework\Core\Shared\Clock\SystemClock;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Core\Shared\Exception\RuntimeException;
-use Tiparna\Framework\Core\Storage\Lock;
-use Tiparna\Framework\Core\Storage\LockClaim;
-use Tiparna\Framework\Core\Storage\OptionRows;
 
 \defined( 'ABSPATH' ) || exit;
 

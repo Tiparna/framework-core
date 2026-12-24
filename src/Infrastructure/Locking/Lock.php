@@ -1,10 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Storage;
+namespace Tiparna\Framework\Core\Infrastructure\Locking;
 
 use Psr\Clock\ClockInterface as PsrClockInterface;
-use Tiparna\Framework\Core\Clock\SystemClock;
+use Tiparna\Framework\Core\Infrastructure\Storage\OptionRows;
 use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Shared\Clock\SystemClock;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Core\Shared\Exception\RuntimeException;
 

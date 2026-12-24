@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Logging;
+namespace Tiparna\Framework\Core\Infrastructure\Logging;
 
 use Psr\Log\AbstractLogger as PsrAbstractLogger;
 use Psr\Log\InvalidArgumentException as PsrInvalidArgumentException;

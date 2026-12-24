@@ -1,15 +1,15 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Scheduling;
+namespace Tiparna\Framework\Core\Infrastructure\Scheduling;
 
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\Framework\Core\ComponentInterface;
-use Tiparna\Framework\Core\Logging\GuardedLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\GuardedLogger;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\Backends\ActionSchedulerBackend;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\Backends\BackendInterface;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\Backends\BackendState;
+use Tiparna\Framework\Core\Infrastructure\Scheduling\Backends\WpCronBackend;
 use Tiparna\Framework\Core\PluginIdentity;
-use Tiparna\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
-use Tiparna\Framework\Core\Scheduling\Backends\BackendInterface;
-use Tiparna\Framework\Core\Scheduling\Backends\BackendState;
-use Tiparna\Framework\Core\Scheduling\Backends\WpCronBackend;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;

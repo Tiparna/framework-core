@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Caching;
+namespace Tiparna\Framework\Core\Infrastructure\Caching;
 
-use Tiparna\Framework\Core\Caching\Exceptions\InvalidCacheKeyException;
+use Tiparna\Framework\Core\Infrastructure\Caching\Exceptions\InvalidCacheKeyException;
 
 \defined( 'ABSPATH' ) || exit;
 

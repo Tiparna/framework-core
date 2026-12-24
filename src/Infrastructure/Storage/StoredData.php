@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Storage;
+namespace Tiparna\Framework\Core\Infrastructure\Storage;
 
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 

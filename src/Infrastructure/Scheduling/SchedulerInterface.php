@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Scheduling;
+namespace Tiparna\Framework\Core\Infrastructure\Scheduling;
 
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 

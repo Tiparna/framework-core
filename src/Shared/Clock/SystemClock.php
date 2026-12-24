@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Core\Clock;
+namespace Tiparna\Framework\Core\Shared\Clock;
 
 use Psr\Clock\ClockInterface as PsrClockInterface;
 
