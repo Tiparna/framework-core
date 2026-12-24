@@ -103,6 +103,7 @@ One composition root builds the plugin. It builds one `PluginIdentity` from the 
 use Acme\PersonaCore\Scoped\DI\Container;
 use Acme\PersonaCore\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Capability\CapabilityGrants;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\Scheduler;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
@@ -120,6 +121,7 @@ final class Plugin {
 	public const array COMPONENTS = array(
 		Scheduler::class,
 		AdminNotices::class,
+		CapabilityGrants::class,
 		Greeting::class,
 	);
 
@@ -166,6 +168,7 @@ final class Plugin {
 		return array(
 			PluginIdentity::class     => $this->identity,
 			PsrLoggerInterface::class => $this->logger,
+			CapabilityGrants::class   => new CapabilityGrants( $this->identity, Capabilities::GRANTS, $this->logger ),
 			Scheduler::class          => $this->scheduler,
 			SchedulerInterface::class => $this->scheduler,
 		);
@@ -190,6 +193,58 @@ final class Greeting implements ComponentInterface {
 }
 ```
 
+`CapabilityGrants`, one of the components above, gives the plugin's capabilities to the roles of each site, and to a role that is added later. The container builds it from the plugin's list, whose names the footprint below repeats for uninstall, and the plugin checks them as any other capability:
+
+```php
+final class Capabilities {
+	// ...
+
+	public const string VIEW_GREETING = 'acme_pc_view_greeting';
+
+	// ...
+
+	public const array GRANTS = array(
+		'administrator' => array( self::VIEW_GREETING ),
+		'editor'        => array( self::VIEW_GREETING ),
+	);
+
+	// ...
+}
+```
+
+A migration step that has to touch many records is a class of its own beside the callables, which the runner calls batch by batch from its scheduled hook. It hands each batch the last id that is done and keeps the one the batch returns, until a batch returns null:
+
+```php
+final class GreetingMove implements BatchedMigrationStepInterface {
+	// ...
+
+	#[\Override]
+	public function process_batch( int $last_id ): ?int {
+		/** @var \wpdb $wpdb */
+		global $wpdb;
+
+		$wpdb->flush();
+		$user_ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT user_id FROM %i WHERE meta_key = %s AND user_id > %d ORDER BY user_id LIMIT 100', $wpdb->usermeta, 'acme_greeting', $last_id ) ?? '' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WordPress has no query for the users after an id.
+		if ( '' !== $wpdb->last_error ) { // A failed query returns an empty list too, which would end the step with greetings left behind.
+			throw new \RuntimeException( "The users with a greeting could not be read: $wpdb->last_error" ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
+		}
+
+		foreach ( \array_map( 'absint', $user_ids ) as $user_id ) {
+			if ( ! metadata_exists( 'user', $user_id, 'acme_pc_greeting' ) && false === add_metadata( 'user', $user_id, 'acme_pc_greeting', wp_slash( get_metadata( 'user', $user_id, 'acme_greeting', true ) ), true ) ) {
+				throw new \RuntimeException( "The greeting of user $user_id could not be stored." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
+			}
+
+			delete_metadata( 'user', $user_id, 'acme_greeting' );
+			$last_id = $user_id;
+		}
+
+		return array() === $user_ids ? null : $last_id;
+	}
+
+	// ...
+}
+```
+
 `Assets`, which the container builds from the identity, registers the plugin's wp-scripts builds with the dependencies and version each file's `.asset.php` gives, a `style-{entry}.css` chunk reading its entry's. A build lists only what a script imports, so both methods also take the handles of WordPress's or a plugin's other scripts and stylesheets. `register_script()` loads a script's translations, under the plugin's slug, from its `languages/` directory when `wp-i18n` is among its dependencies, and `register_style()` gives a stylesheet the right-to-left variant wp-scripts writes beside it. Only wp-scripts builds are supported. As a best effort, a file without an `.asset.php` registers with its modification time as its version and only the dependencies it is given, and a stylesheet without a `-rtl.css` keeps its own file on right-to-left sites.
 
 The footprint, a constant of the composition root, names the plugin's data by kind; `Uninstaller`'s `Footprint` type lists the kinds. On deactivation `Scheduler::unschedule_footprint()` unschedules the jobs it names on the current site, in WP-Cron and in Action Scheduler, and logs each name it cannot. The footprint lists every hook the plugin schedules under `scheduled_hooks`, and under `as_groups` the scheduler's Action Scheduler group, the plugin's prefix, so an action whose hook nobody listed goes too. A plugin therefore recreates a one-off job from its stored data once it is active again. The plugin's `uninstall.php` hands it to `Uninstaller::run()`, which unschedules the plugin's jobs on every site, deletes the rest of the footprint on each site that consents and, once any site consented, empties the object cache. A site consents through an option that holds `yes` or a constant defined as `true`. The file loads the engine as the main file does, builds the plugin's identity from the root's constants, and on a site below the floors or with an incomplete build it keeps the data:
@@ -198,8 +253,10 @@ The footprint, a constant of the composition root, names the plugin's data by ki
 	public const array FOOTPRINT = array(
 		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
 		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
+		'user_meta_global'          => array( 'acme_greeting' ),
 		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
 		'network_options'           => array( 'acme_pc_network_notices' ),
+		'capabilities'              => array( Capabilities::VIEW_GREETING ),
 		'scheduled_hooks'           => array( 'acme_persona_core/migration/run' ),
 		'as_groups'                 => array( self::PREFIX ),
 	);
