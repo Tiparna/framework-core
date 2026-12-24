@@ -118,7 +118,7 @@ final class TransientCache implements PsrCacheInterface {
 			return $this->delete( $key );
 		}
 
-		$generation = $this->get_generation() ?? $this->start_generation();
+		$generation = $this->get_generation();
 		if ( \is_null( $generation ) ) {
 			return false;
 		}
@@ -276,7 +276,9 @@ final class TransientCache implements PsrCacheInterface {
 	}
 
 	/**
-	 * Returns the current generation, or null when none has started.
+	 * Returns the current generation, and starts one when none has started, or returns null when it cannot be stored.
+	 *
+	 * A read that misses starts it too, so that a value worked out from that miss on is stored under the generation that another request's clear() replaces, never under the new one.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -285,7 +287,7 @@ final class TransientCache implements PsrCacheInterface {
 	 */
 	protected function get_generation(): ?string {
 		$generation = get_option( $this->generation_option );
-		return \is_string( $generation ) && '' !== $generation ? $generation : null;
+		return \is_string( $generation ) && '' !== $generation ? $generation : $this->start_generation();
 	}
 
 	/**

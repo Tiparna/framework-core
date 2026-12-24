@@ -85,7 +85,7 @@ final class ObjectCache implements PsrCacheInterface {
 			return $this->delete( $key );
 		}
 
-		return wp_cache_set( $name, CacheEntries::wrap( $value, $this->get_salt() ?? $this->start_salt() ), $this->group, $lifetime ?? 0 );
+		return wp_cache_set( $name, CacheEntries::wrap( $value, $this->get_salt() ), $this->group, $lifetime ?? 0 );
 	}
 
 	/**
@@ -134,11 +134,7 @@ final class ObjectCache implements PsrCacheInterface {
 			return array();
 		}
 
-		$salt = $this->get_salt();
-		if ( \is_null( $salt ) ) {
-			return \array_fill_keys( $keys, $default );
-		}
-
+		$salt    = $this->get_salt();
 		$names   = \array_map( 'md5', $keys );
 		$entries = wp_cache_get_multiple( $names, $this->group );
 
@@ -180,7 +176,7 @@ final class ObjectCache implements PsrCacheInterface {
 			return true;
 		}
 
-		$salt = $this->get_salt() ?? $this->start_salt();
+		$salt = $this->get_salt();
 		foreach ( $entries as $name => $value ) {
 			$entries[ $name ] = CacheEntries::wrap( $value, $salt );
 		}
@@ -237,36 +233,22 @@ final class ObjectCache implements PsrCacheInterface {
 		$name = \md5( CacheEntries::check_key( $key ) );
 		$salt = $this->get_salt();
 
-		return \is_null( $salt ) ? null : CacheEntries::unwrap( wp_cache_get( $name, $this->group ), $salt );
+		return CacheEntries::unwrap( wp_cache_get( $name, $this->group ), $salt );
 	}
 
 	/**
-	 * Returns the group's salt, or null when it has none.
+	 * Returns the group's salt, and starts one when it has none.
 	 *
-	 * The salt is read directly, because wp_cache_get_last_changed() stores a salt and fires an action for a group without one.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @return  string|null
-	 */
-	protected function get_salt(): ?string {
-		$salt = wp_cache_get( 'last_changed', $this->group );
-		return \is_string( $salt ) && '' !== $salt ? $salt : null;
-	}
-
-	/**
-	 * Starts a salt for the group and returns it.
-	 *
-	 * The salt is started through wp_cache_set_last_changed(), because wp_cache_get_last_changed() would return a stored salt that no read accepts.
+	 * A read that misses starts it too, so that a value worked out from that miss on is stored under the salt that another request's clear() replaces, never under the new one. The salt is read directly, because wp_cache_get_last_changed() also returns a stored salt that is not a string.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
 	 * @return  string
 	 */
-	protected function start_salt(): string {
-		return wp_cache_set_last_changed( $this->group );
+	protected function get_salt(): string {
+		$salt = wp_cache_get( 'last_changed', $this->group );
+		return \is_string( $salt ) && '' !== $salt ? $salt : wp_cache_set_last_changed( $this->group );
 	}
 
 	/**
