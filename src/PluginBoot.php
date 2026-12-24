@@ -89,12 +89,13 @@ final class PluginBoot {
 			$plugin_file = $this->identity->file;
 			add_action(
 				'all_admin_notices',
-				static function () use ( $plugin_file ): void {
+				static function () use ( $plugin_file, $exception ): void {
 					AdminNotice::print(
 						\sprintf(
-							/* translators: %s: The plugin's name. */
-							esc_html__( '%s could not finish starting, so its features may be unavailable. The error has been logged.', 'tiparna-framework' ),
-							esc_html( get_plugin_data( $plugin_file, false )['Name'] )
+							/* translators: 1: The plugin's name. 2: The error message, without the period that ends it. */
+							esc_html__( '%1$s could not finish starting, so its features may be unavailable. Error: %2$s. The error has been logged.', 'tiparna-framework' ),
+							esc_html( get_plugin_data( $plugin_file, false )['Name'] ),
+							esc_html( \rtrim( $exception->getMessage(), '.' ) )
 						)
 					);
 				}

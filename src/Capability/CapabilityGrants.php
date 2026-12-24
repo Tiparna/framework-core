@@ -61,7 +61,7 @@ final class CapabilityGrants implements ComponentInterface {
 
 		foreach ( $grants as $role => $caps ) {
 			if ( ! \is_string( $role ) || '' === $role || ! \is_array( $caps ) || ! \array_is_list( $caps ) || ! \array_all( $caps, static fn ( mixed $cap ): bool => \is_string( $cap ) && '' !== $cap ) ) {
-				throw new InvalidArgumentException( "Role '$role' is not a non-empty name with a list of non-empty capability names." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+				throw new InvalidArgumentException( "Role '$role' is not a non-empty name with a list of non-empty capability names." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 			}
 		}
 	}

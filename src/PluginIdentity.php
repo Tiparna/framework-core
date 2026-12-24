@@ -50,7 +50,7 @@ final readonly class PluginIdentity extends AbstractValueObject {
 		public string $prefix
 	) {
 		if ( 1 !== \preg_match( '/\A[a-z][a-z0-9_]{0,31}\z/', $prefix ) ) {
-			throw new InvalidArgumentException( "Prefix '$prefix' is not a lowercase letter followed by up to 31 lowercase letters, digits and underscores." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "Prefix '$prefix' is not a lowercase letter followed by up to 31 lowercase letters, digits and underscores." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		$this->hook_root = \str_replace( '-', '_', $slug );

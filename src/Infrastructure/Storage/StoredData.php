@@ -60,7 +60,7 @@ final class StoredData {
 	public static function check_values( array $values ): void {
 		foreach ( $values as $key => $value ) {
 			if ( ! self::is_storable_data( $value ) ) {
-				throw new InvalidArgumentException( "The value of key '$key' holds something other than scalars, null and arrays." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+				throw new InvalidArgumentException( "The value of key '$key' holds something other than scalars, null and arrays." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 			}
 		}
 	}

@@ -67,23 +67,23 @@ final readonly class Notice extends AbstractValueObject implements ArrayableInte
 		public bool $per_viewer = false
 	) {
 		if ( ! \array_is_list( $screens ) || ! \array_all( $screens, static fn ( mixed $screen ): bool => \is_string( $screen ) && '' !== $screen ) ) {
-			throw new InvalidArgumentException( "The screens of notice '$id' are not a list of screen ids." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "The screens of notice '$id' are not a list of screen ids." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		if ( 1 !== \preg_match( self::ID_PATTERN, $id ) ) {
-			throw new InvalidArgumentException( "Notice id '$id' is not a lowercase letter followed by up to 63 lowercase letters, digits, underscores and hyphens." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "Notice id '$id' is not a lowercase letter followed by up to 63 lowercase letters, digits, underscores and hyphens." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		if ( '' === $capability ) {
-			throw new InvalidArgumentException( "The capability of notice '$id' is empty." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "The capability of notice '$id' is empty." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		if ( \is_null( $capability ) && ( NoticeScope::Site === $scope || NoticeScope::Network === $scope ) ) {
-			throw new InvalidArgumentException( "The $scope->value notice '$id' has no capability." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "The $scope->value notice '$id' has no capability." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		if ( ! \is_null( $expires_at ) && $expires_at < 1 ) {
-			throw new InvalidArgumentException( "The expiry of notice '$id' is not a positive Unix time." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "The expiry of notice '$id' is not a positive Unix time." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 	}
 

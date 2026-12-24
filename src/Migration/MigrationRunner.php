@@ -268,7 +268,7 @@ final class MigrationRunner implements ComponentInterface {
 			// A malformed revision stops the run, because reading it as 0 would run every step again.
 			$stored = \is_null( $row ) ? 0 : \filter_var( $row->raw, \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE );
 			if ( \is_null( $stored ) || $stored < 0 ) {
-				throw new RuntimeException( "The stored data revision '$row->raw' is not a non-negative integer." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+				throw new RuntimeException( "The stored data revision '$row->raw' is not a non-negative integer." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 			}
 
 			$revision = $stored;
@@ -493,7 +493,7 @@ final class MigrationRunner implements ComponentInterface {
 	protected function checkpoint( int $revision ): void {
 		delete_option( "{$this->option}_position" ); // The position goes first, so that a request killed in between makes the step start over instead of skipping records in a later run.
 		if ( ! update_option( $this->option, $revision, true ) ) {
-			throw new RuntimeException( "Could not record data revision '$revision'." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new RuntimeException( "Could not record data revision '$revision'." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		if ( $revision > self::get_revision( "{$this->option}_high_water" ) ) {

@@ -98,11 +98,11 @@ final class PluginKernel {
 		$components = array();
 		foreach ( $classes as $class ) {
 			if ( ! \is_a( $class, ComponentInterface::class, true ) ) {
-				throw new LogicException( "Class '$class' does not implement ComponentInterface." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+				throw new LogicException( "Class '$class' does not implement ComponentInterface." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 			}
 
 			if ( isset( $this->visited[ $class ] ) ) {
-				throw new LogicException( "Component '$class' appears twice in the tree." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+				throw new LogicException( "Component '$class' appears twice in the tree." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 			}
 
 			$this->visited[ $class ] = true;
@@ -114,7 +114,7 @@ final class PluginKernel {
 
 			$component = $this->container->get( $class );
 			if ( ! $component instanceof $class ) {
-				throw new LogicException( "The container entry '$class' has type '" . \get_debug_type( $component ) . "', not that class." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+				throw new LogicException( "The container entry '$class' has type '" . \get_debug_type( $component ) . "', not that class." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 			}
 
 			$components[] = $component;

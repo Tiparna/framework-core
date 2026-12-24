@@ -48,7 +48,7 @@ final readonly class Recurrence extends AbstractValueObject {
 	 */
 	public static function from_interval( int $interval ): self {
 		if ( $interval < 60 ) {
-			throw new InvalidArgumentException( "Interval '$interval' is under the minimum of 60 seconds." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "Interval '$interval' is under the minimum of 60 seconds." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		return new self( $interval );

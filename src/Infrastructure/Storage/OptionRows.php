@@ -68,7 +68,7 @@ final class OptionRows {
 		$wpdb->flush();
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $name ) ?? '', ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A cached value may predate another request's write.
 		if ( '' !== $wpdb->last_error ) { // wpdb::get_row() returns null for a failed query as for a missing row, so the error left after the flush tells them apart.
-			throw new RuntimeException( "Could not read option '$name': $wpdb->last_error" ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new RuntimeException( "Could not read option '$name': $wpdb->last_error" ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		$raw = \is_array( $row ) ? ( $row['option_value'] ?? null ) : null;
@@ -127,7 +127,7 @@ final class OptionRows {
 
 		$raw = self::serialize( $observed->name, $value );
 		if ( $raw === $observed->raw ) { // The database reports no affected row for an unchanged value, which would read as a lost race.
-			throw new InvalidArgumentException( "The new value of option '$observed->name' is stored as the observed one." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "The new value of option '$observed->name' is stored as the observed one." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		$replaced = self::write( $wpdb->prepare( 'UPDATE %i SET option_value = %s, autoload = %s WHERE option_name = %s AND CAST( option_value AS BINARY ) = CAST( %s AS BINARY )', $wpdb->options, $raw, 'off', $observed->name, $observed->raw ) ?? '', "Could not replace option '$observed->name'" );
@@ -205,7 +205,7 @@ final class OptionRows {
 	 */
 	public static function check_name( string $name, int $max_length = self::MAX_NAME_LENGTH ): void {
 		if ( '' === $name || \trim( $name ) !== $name || \mb_strlen( $name ) > $max_length ) {
-			throw new InvalidArgumentException( "Option name '$name' is empty, surrounded by whitespace or longer than $max_length characters." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "Option name '$name' is empty, surrounded by whitespace or longer than $max_length characters." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 	}
 
@@ -268,7 +268,7 @@ final class OptionRows {
 
 		$changed = $wpdb->query( $query ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared by the caller, and the options API cannot write conditionally.
 		if ( false === $changed ) {
-			throw new RuntimeException( "$failure: $wpdb->last_error" ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new RuntimeException( "$failure: $wpdb->last_error" ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		return \is_int( $changed ) ? $changed : 0;

@@ -88,7 +88,7 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	protected function get_severity( mixed $level ): int {
 		if ( ! \is_string( $level ) || ! \array_key_exists( $level, self::SEVERITIES ) ) {
 			$shown = \is_string( $level ) ? $level : \get_debug_type( $level );
-			throw new PsrInvalidArgumentException( "Log level '$shown' is not a PSR-3 level." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new PsrInvalidArgumentException( "Log level '$shown' is not a PSR-3 level." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		return self::SEVERITIES[ $level ];
