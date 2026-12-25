@@ -32,6 +32,16 @@ final class Uninstaller {
 	protected const int ID_PAGE_SIZE = 1000;
 
 	/**
+	 * The number of meta rows one statement deletes, so that other requests can write to the table between the batches of a key on very many rows.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @var     int
+	 */
+	protected const int META_BATCH_SIZE = 10000;
+
+	/**
 	 * The failures of the run so far.
 	 *
 	 * @since   2.0.0
@@ -311,33 +321,24 @@ final class Uninstaller {
 					}
 				}
 
-				$keys          = $meta_keys[ $name ] ?? array();
-				$prefix_tables = '' === $meta_type['meta_type'] ? $tables : array( (string) _get_meta_table( $meta_type['meta_type'] ), ...$tables );
+				$keys   = $meta_keys[ $name ] ?? array();
+				$tables = '' === $meta_type['meta_type'] ? $tables : array( (string) _get_meta_table( $meta_type['meta_type'] ), ...$tables );
 				foreach ( $meta_prefixes[ $name ] ?? array() as $prefix ) {
-					foreach ( $prefix_tables as $table ) {
+					foreach ( $tables as $table ) {
 						$keys = \array_merge( $keys, $this->get_names_by_prefix( $table, 'meta_key', $prefix ) );
 					}
 				}
 
 				$keys = \array_values( \array_unique( $keys ) );
-
-				if ( '' !== $meta_type['meta_type'] ) {
-					$this->delete_meta_keys( $meta_type['meta_type'], $keys );
-				}
-
 				foreach ( $tables as $table ) {
-					foreach ( $keys as $key ) {
-						$wpdb->flush();
-						// The collation alone would also match another plugin's key that differs only in letter case.
-						$this->record_failure( "$table rows of key $key", $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE meta_key = %s AND CAST( meta_key AS BINARY ) = CAST( %s AS BINARY )', $table, $key, $key ) ?? '' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A meta type's own tables have no WordPress meta API while their plugin is unloaded.
-					}
+					$this->delete_meta_keys( $table, $keys );
 				}
 			}
 
 			$blog_prefix = $wpdb->get_blog_prefix(); // Site user meta keys carry the site's table prefix, as update_user_option() writes them.
-			$this->delete_meta_keys( 'user', \array_map( static fn ( string $key ): string => $blog_prefix . $key, $this->footprint['user_meta_site'] ?? array() ) );
+			$this->delete_meta_keys( $wpdb->usermeta, \array_map( static fn ( string $key ): string => $blog_prefix . $key, $this->footprint['user_meta_site'] ?? array() ) );
 			foreach ( $this->footprint['user_meta_site_prefixes'] ?? array() as $prefix ) {
-				$this->delete_meta_keys( 'user', $this->get_names_by_prefix( $wpdb->usermeta, 'meta_key', $blog_prefix . $prefix ) );
+				$this->delete_meta_keys( $wpdb->usermeta, $this->get_names_by_prefix( $wpdb->usermeta, 'meta_key', $blog_prefix . $prefix ) );
 			}
 
 			foreach ( $this->footprint['capabilities'] ?? array() as $capability ) {
@@ -383,7 +384,7 @@ final class Uninstaller {
 		$options = $this->footprint['network_options'] ?? array();
 		if ( is_multisite() ) {
 			// WordPress's delete_network_option() matches keys under the column's collation, which would also delete another plugin's key that differs only in letter case.
-			$this->delete_meta_keys( 'site', $options );
+			$this->delete_meta_keys( (string) $wpdb->sitemeta, $options ); // Null only on a single site.
 			foreach ( $options as $option ) {
 				wp_cache_delete( get_current_network_id() . ":$option", 'site-options' );
 			}
@@ -394,35 +395,35 @@ final class Uninstaller {
 			}
 		}
 
-		$this->delete_meta_keys( 'user', $this->footprint['user_meta_global'] ?? array() );
+		$this->delete_meta_keys( $wpdb->usermeta, $this->footprint['user_meta_global'] ?? array() );
 		foreach ( $this->footprint['user_meta_global_prefixes'] ?? array() as $prefix ) {
-			$this->delete_meta_keys( 'user', $this->get_names_by_prefix( $wpdb->usermeta, 'meta_key', $prefix ) );
+			$this->delete_meta_keys( $wpdb->usermeta, $this->get_names_by_prefix( $wpdb->usermeta, 'meta_key', $prefix ) );
 		}
 	}
 
 	/**
-	 * Deletes every row of each meta key, whatever object it belongs to, row by row.
+	 * Deletes every row of each meta key, whatever object it belongs to, a batch at a time and without WordPress's meta hooks.
 	 *
-	 * WordPress's delete_metadata() matches keys under the column's collation, which would also delete another plugin's key that differs only in letter case.
+	 * WordPress's delete_metadata() reads every row's id into memory first and matches keys under the column's collation, which would also delete another plugin's key that differs only in letter case.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
 	 * @global  \wpdb $wpdb The WordPress database connection.
 	 *
-	 * @param   string       $meta_type The meta type.
-	 * @param   list<string> $keys      The meta keys.
+	 * @param   string       $table The meta table.
+	 * @param   list<string> $keys  The meta keys.
 	 *
 	 * @return  void
 	 */
-	protected function delete_meta_keys( string $meta_type, array $keys ): void {
+	protected function delete_meta_keys( string $table, array $keys ): void {
 		global $wpdb;
 
 		foreach ( $keys as $key ) {
-			foreach ( $this->get_matching_ids( (string) _get_meta_table( $meta_type ), 'user' === $meta_type ? 'umeta_id' : 'meta_id', 'meta_key', $key ) as $meta_id ) {
+			do {
 				$wpdb->flush();
-				$this->record_failure( "$meta_type meta $meta_id of key $key", $this->confirm_deleted( delete_metadata_by_mid( $meta_type, $meta_id ) ) );
-			}
+				$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE meta_key = %s AND CAST( meta_key AS BINARY ) = CAST( %s AS BINARY ) LIMIT %d', $table, $key, $key, self::META_BATCH_SIZE ) ?? '' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- No WordPress function deletes a key in batches, and the run ends with a flush of the object cache.
+			} while ( ! $this->record_failure( "$table rows of key $key", $deleted ) && self::META_BATCH_SIZE === $deleted );
 		}
 	}
 
