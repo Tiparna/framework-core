@@ -151,6 +151,8 @@ final class MigrationRunner implements ComponentInterface {
 	/**
 	 * Returns the stored data revision, where a missing or malformed value reads as 0, which run() re-checks under the lock.
 	 *
+	 * A plugin's data revision is stored in its {prefix}_revision option.
+	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
