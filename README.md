@@ -66,11 +66,12 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 `Infrastructure/` holds the services that these and a plugin's own components call: `Caching/` two PSR-16 caches, `Locking/` a lock, `Logging/` the PSR-3 loggers, `Scheduling/` the scheduler with its hook and recurrence types and `Storage/` the option rows. `Shared/` holds plain PHP that calls no WordPress and uses no other part of core: a PSR-20 clock, a base for value objects that compare by their values, `ArrayableInterface` for an object that round-trips through an array any store keeps, whatever prefix scopes its class, and the exceptions the framework throws, which extend PHP's `InvalidArgumentException`, `LogicException` and `RuntimeException` and share `ExceptionInterface`, so one `catch` takes them all.
 
-The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
-
-Its `functions.php` defines the accessor, an `@api` function that returns the composition root while the root's members stay internal, boots the plugin from a static closure on `plugins_loaded` at priority 15, after WooCommerce and Action Scheduler have loaded, and unschedules the plugin's jobs on deactivation:
+The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows. Once the floor check passes, it requires its autoloader and `functions.php`, boots the plugin from a static closure on `plugins_loaded` at priority 15, after WooCommerce and Action Scheduler have loaded, and unschedules the plugin's jobs on deactivation:
 
 ```php
+require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/functions.php';
+
 add_action(
 	'plugins_loaded',
 	static function (): void {
@@ -79,14 +80,16 @@ add_action(
 	15
 );
 register_deactivation_hook(
-	ACME_PC_FILE,
+	__FILE__,
 	static function (): void {
 		acme_pc_plugin()->deactivate();
 	}
 );
+```
 
-// ...
+Its `functions.php` holds functions and hooks nothing. It defines the accessor, an `@api` function that returns the composition root while the root's members stay internal:
 
+```php
 function acme_pc_plugin(): Plugin {
 	static $plugin = null;
 	if ( ! $plugin instanceof Plugin ) {
