@@ -26,7 +26,7 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	 *
 	 * @var     array<string, int>
 	 */
-	protected const array SEVERITIES = array(
+	private const array SEVERITIES = array(
 		PsrLogLevel::EMERGENCY => 800,
 		PsrLogLevel::ALERT     => 700,
 		PsrLogLevel::CRITICAL  => 600,
@@ -45,7 +45,7 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	 *
 	 * @var     int|null
 	 */
-	protected ?int $threshold = null;
+	private ?int $threshold = null;
 
 	// endregion
 
