@@ -49,10 +49,8 @@ final class Assets {
 	 * @return  bool
 	 */
 	public function register_script( string $handle, string $path, array $dependencies = array(), array $args = array() ): bool {
-		$asset = $this->get_asset( $path );
-
-		// Script modules the build imports are not script handles, so they stay out of the dependencies.
-		$dependencies = \array_values( \array_unique( array( ...$dependencies, ...\array_filter( $asset['dependencies'], 'is_string' ) ) ) );
+		$asset        = $this->get_asset( $path );
+		$dependencies = \array_values( \array_unique( array( ...$dependencies, ...$asset['dependencies'] ) ) );
 		$registered   = wp_register_script( $handle, plugin_dir_url( $this->identity->file ) . $path, $dependencies, $asset['version'], $args );
 
 		// Translations make WordPress load wp-i18n with the script, which a script that does not use it has no need for.
@@ -98,7 +96,7 @@ final class Assets {
 	 *
 	 * @param   string $path The built file's path, relative to the plugin's directory.
 	 *
-	 * @return  array{dependencies: list<non-empty-string|array{id: non-empty-string, import?: 'static'|'dynamic'}>, version: string}
+	 * @return  array{dependencies: list<non-empty-string>, version: string}
 	 */
 	protected function get_asset( string $path ): array {
 		$file       = plugin_dir_path( $this->identity->file ) . $path;
@@ -119,7 +117,7 @@ final class Assets {
 		/**
 		 * The build's dependencies and version.
 		 *
-		 * @var array{dependencies: list<non-empty-string|array{id: non-empty-string, import?: 'static'|'dynamic'}>, version: string} $asset
+		 * @var array{dependencies: list<non-empty-string>, version: string} $asset
 		 */
 		$asset = require $asset_file;
 		return $asset;
