@@ -22,6 +22,9 @@
 		"branch-alias": {
 			"dev-trunk": "2.x-dev"
 		},
+		"changelogger": {
+			"changes-dir": "../../changelog/core"
+		},
 		"requires-wp": "7.2",
 		"scoping-text-domain": "tiparna-framework"
 	}
