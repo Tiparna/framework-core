@@ -247,18 +247,13 @@ final class GreetingMove implements BatchedMigrationStepInterface {
 
 `Assets`, which the container builds from the identity, registers the plugin's wp-scripts builds with the dependencies and version each file's `.asset.php` gives, a `style-{entry}.css` chunk reading its entry's. A build lists only what a script imports, so both methods also take the handles of WordPress's or a plugin's other scripts and stylesheets. `register_script()` loads a script's translations, under the plugin's slug, from its `languages/` directory when `wp-i18n` is among its dependencies, and `register_style()` gives a stylesheet the right-to-left variant wp-scripts writes beside it. Only wp-scripts builds are supported. As a best effort, a file without an `.asset.php` registers with its modification time as its version and only the dependencies it is given, and a stylesheet without a `-rtl.css` keeps its own file on right-to-left sites.
 
-The footprint, a constant of the composition root, names the plugin's data by kind; `Uninstaller`'s `Footprint` type lists the kinds. On deactivation `Scheduler::unschedule_footprint()` unschedules the jobs it names on the current site, in WP-Cron and in Action Scheduler, and logs each name it cannot. The footprint lists every hook the plugin schedules under `scheduled_hooks`, and under `as_groups` the scheduler's Action Scheduler group, the plugin's prefix, so an action whose hook nobody listed goes too. A plugin therefore recreates a one-off job from its stored data once it is active again. The plugin's `uninstall.php` hands it to `Uninstaller::run()`, which unschedules the plugin's jobs on every site, deletes the rest of the footprint on each site that consents and, once any site consented, empties the object cache. A site consents through an option that holds `yes` or a constant defined as `true`. The file loads the engine as the main file does, builds the plugin's identity from the root's constants, and on a site below the floors or with an incomplete build it keeps the data:
+The footprint, a constant of the composition root, names by kind the data the plugin itself stores; `Uninstaller`'s `Footprint` type lists the kinds. The framework's options all start with the plugin's prefix and an underscore, so the first entry of `option_prefixes` below covers them. The framework adds every other name it stores or schedules under, so a footprint leaves these out: the migration runner's hook, the scheduler's Action Scheduler group, the network's notices, and each user's notices and dismissals. On deactivation `Scheduler::unschedule_footprint()` unschedules those jobs, and every hook and group the footprint names under `scheduled_hooks` and `as_groups`, on the current site, in WP-Cron and in Action Scheduler, and logs each name it cannot. The scheduler's group goes as a whole, along with any action whose hook nobody listed, so a plugin recreates a one-off job from its stored data once it is active again. The plugin's `uninstall.php` hands it to `Uninstaller::run()`, which unschedules the plugin's jobs on every site, deletes the rest of the footprint on each site that consents and, once any site consented, empties the object cache. A site consents through an option that holds `yes` or a constant defined as `true`. The file loads the engine as the main file does, builds the plugin's identity from the root's constants, and on a site below the floors or with an incomplete build it keeps the data:
 
 ```php
 	public const array FOOTPRINT = array(
-		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
-		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
-		'user_meta_global'          => array( 'acme_greeting' ),
-		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
-		'network_options'           => array( 'acme_pc_network_notices' ),
-		'capabilities'              => array( Capabilities::VIEW_GREETING ),
-		'scheduled_hooks'           => array( 'acme_persona_core/migration/run' ),
-		'as_groups'                 => array( self::PREFIX ),
+		'option_prefixes'  => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
+		'user_meta_global' => array( 'acme_greeting' ),
+		'capabilities'     => array( Capabilities::VIEW_GREETING ),
 	);
 ```
 

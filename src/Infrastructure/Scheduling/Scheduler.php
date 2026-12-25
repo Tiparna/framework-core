@@ -80,7 +80,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 * @param   PluginIdentity     $identity The plugin's identity, whose prefix names its Action Scheduler group and prefixes its WP-Cron schedules.
 	 * @param   PsrLoggerInterface $logger   The logger that records the jobs left scheduled on deactivation.
 	 */
-	public function __construct( PluginIdentity $identity, PsrLoggerInterface $logger ) {
+	public function __construct( protected PluginIdentity $identity, PsrLoggerInterface $logger ) {
 		$this->action_scheduler = new ActionSchedulerBackend( $identity->prefix );
 		$this->wp_cron          = new WpCronBackend( $identity->prefix );
 		$this->blog_id          = get_current_blog_id();
@@ -256,7 +256,7 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	// region METHODS
 
 	/**
-	 * Unschedules every job the footprint names under scheduled_hooks and as_groups, and logs a warning for each name it could not unschedule.
+	 * Unschedules the migration runner's hook, the scheduler's own Action Scheduler group and every job the footprint names under scheduled_hooks and as_groups, and logs a warning for each name it could not unschedule.
 	 *
 	 * A plugin calls it on deactivation, because a job left behind would fire a hook that no code handles. A group's jobs go whether or not the footprint names their hooks, so a plugin recreates such a job from its stored data.
 	 *
@@ -273,11 +273,11 @@ final class Scheduler implements SchedulerInterface, ComponentInterface {
 	 */
 	public function unschedule_footprint( array $footprint ): void {
 		$results = array();
-		foreach ( $footprint['scheduled_hooks'] ?? array() as $hook ) {
+		foreach ( array( "{$this->identity->hook_root}/migration/run", ...( $footprint['scheduled_hooks'] ?? array() ) ) as $hook ) {
 			$results[ "hook $hook" ] = $this->unschedule_hook( $hook );
 		}
 
-		foreach ( $footprint['as_groups'] ?? array() as $group ) {
+		foreach ( array( $this->identity->prefix, ...( $footprint['as_groups'] ?? array() ) ) as $group ) {
 			$results[ "group $group" ] = $this->unschedule_group( $group );
 		}
 

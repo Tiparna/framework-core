@@ -92,7 +92,7 @@ final class Uninstaller {
 	// region METHODS
 
 	/**
-	 * Removes the plugin's footprint from every site that consents, and unschedules its jobs on every site.
+	 * Removes the plugin's footprint, and the user meta and network option of its notices, from every site that consents, and unschedules its jobs on every site.
 	 *
 	 * Failures are thrown once every site was visited, and a site that failed keeps its consent row, so WordPress keeps the plugin's files and the next uninstall retries the pass.
 	 *
@@ -142,7 +142,14 @@ final class Uninstaller {
 
 		$uninstaller = new self(
 			$identity,
-			\array_map(
+			// The framework's own names, which no plugin lists, but for its options, which the footprint's option prefixes cover.
+			array(
+				'scheduled_hooks'  => array( "$identity->hook_root/migration/run", ...self::get_strings( $footprint['scheduled_hooks'] ?? null ) ),
+				'as_groups'        => array( $identity->prefix, ...self::get_strings( $footprint['as_groups'] ?? null ) ),
+				'user_meta_site'   => array( "{$identity->prefix}_notices", "{$identity->prefix}_hidden_notices", ...self::get_strings( $footprint['user_meta_site'] ?? null ) ),
+				'user_meta_global' => array( "{$identity->prefix}_network_hidden_notices", ...self::get_strings( $footprint['user_meta_global'] ?? null ) ),
+				'network_options'  => array( "{$identity->prefix}_network_notices", ...self::get_strings( $footprint['network_options'] ?? null ) ),
+			) + \array_map(
 				self::get_strings( ... ),
 				\array_diff_key(
 					$footprint,

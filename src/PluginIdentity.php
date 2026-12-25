@@ -40,7 +40,7 @@ final readonly class PluginIdentity extends AbstractValueObject {
 	 *
 	 * @param   string           $file   The path to the plugin's entry file.
 	 * @param   non-empty-string $slug   The plugin's slug, which is also its text domain.
-	 * @param   string           $prefix The plugin's prefix: a lowercase letter followed by up to 31 lowercase letters, digits and underscores. It must not start another plugin's prefix, because uninstall deletes everything stored under it.
+	 * @param   non-empty-string $prefix The plugin's prefix: a lowercase letter followed by up to 31 lowercase letters, digits and underscores. It must not start another plugin's prefix, because uninstall deletes everything stored under it.
 	 *
 	 * @throws  InvalidArgumentException Thrown when the prefix is invalid.
 	 */
