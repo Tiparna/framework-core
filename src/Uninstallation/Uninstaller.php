@@ -13,7 +13,7 @@ use Tiparna\Framework\Core\Shared\Exception\RuntimeException;
  * Removes a plugin's stored data where a site consents, and its scheduled jobs in every case.
  *
  * @since   2.0.0
- * @version 2.0.0
+ * @version 2.0.1
  *
  * @phpstan-type Footprint array{scheduled_hooks?: list<non-empty-string>, as_groups?: list<non-empty-string>, options?: list<non-empty-string>, option_prefixes?: list<non-empty-string>, transients?: list<non-empty-string>, post_types?: list<non-empty-string>, comment_types?: list<non-empty-string>, meta?: array<string, list<non-empty-string>>, meta_prefixes?: array<string, list<non-empty-string>>, user_meta_site?: list<non-empty-string>, user_meta_site_prefixes?: list<non-empty-string>, user_meta_global?: list<non-empty-string>, user_meta_global_prefixes?: list<non-empty-string>, network_options?: list<non-empty-string>, capabilities?: list<non-empty-string>, tables?: list<non-empty-string>}
  * @phpstan-type Args array{consent?: array{option?: string, constant?: string}, meta_types?: array<string, array{meta_type?: string, meta_tables?: list<non-empty-string>}>, cleanup?: callable(array{scope: 'site'|'network', site_id: int, plugin_file: string}): void}
@@ -219,7 +219,7 @@ final class Uninstaller {
 	 * Runs the uninstall pass on the current site, which unschedules the plugin's jobs and, only where the site consents, runs the cleanup and deletes the footprint.
 	 *
 	 * @since   2.0.0
-	 * @version 2.0.0
+	 * @version 2.0.1
 	 *
 	 * @global  \wpdb $wpdb The WordPress database connection.
 	 *
@@ -323,8 +323,8 @@ final class Uninstaller {
 				foreach ( $meta_type['meta_tables'] as $table ) {
 					$wpdb->flush();
 					$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . $table ) ) ?? '' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A schema read.
-					if ( ! $this->record_failure( "the table $wpdb->prefix$table", $found ) && $wpdb->prefix . $table === $found ) {
-						$tables[] = $found;
+					if ( ! $this->record_failure( "the table $wpdb->prefix$table", $found ) && ! \is_null( $found ) ) {
+						$tables[] = $found; // Any listed name counts, since some servers store table names in lower case, whatever letters the prefix has.
 					}
 				}
 
